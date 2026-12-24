@@ -1,0 +1,40 @@
+name: Refresh reference market prices
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/market-prices.yml'
+      - 'tools/market_data.py'
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: market-prices
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Read the previous snapshot and update only the two market files
+        shell: bash
+        run: |
+          set -euo pipefail
+          target="$RUNNER_TEMP/market-cache"
+          ref=HEAD
+          if git ls-remote --exit-code origin refs/heads/market-data > /dev/null; then
+            git fetch --no-tags --depth=1 origin refs/heads/market-data
+            ref=FETCH_HEAD
+          else
+            test "$?" = 2
+          fi
+          git worktree add --detach "$target" "$ref"
+          python3 tools/market_data.py --directory "$target/assets/markets" --daily-if-needed
+          git -C "$target" add -- assets/markets/quotes.json assets/markets/history.json
+          if git -C "$target" diff --staged --quiet; then exit 0; fi
+          git -C "$target" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Update market observations'
+          git -C "$target" push origin HEAD:refs/heads/market-data

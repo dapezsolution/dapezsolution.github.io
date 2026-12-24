@@ -94,7 +94,15 @@ if __name__=='__main__':
     cli=argparse.ArgumentParser()
     cli.add_argument('--samples',type=Path,help='Optional folder of previously downloaded public data')
     cli.add_argument('--history',action='store_true')
+    cli.add_argument('--directory',type=Path,default=DIRECTORY)
+    cli.add_argument('--daily-if-needed',action='store_true')
     opt=cli.parse_args()
+    DIRECTORY=opt.directory
+    path=DIRECTORY/'quotes.json'
+    previous=json.loads(path.read_text()) if path.exists() else {}
+    if opt.daily_if_needed:
+        today=datetime.now(TEHRAN).date().isoformat()
+        opt.history=previous.get('history_checked') != today
     def read(url,name):
         return (opt.samples/(name+'.raw')).read_text() if opt.samples else fetch(url)
     if opt.history:
@@ -125,8 +133,6 @@ if __name__=='__main__':
             series['ted']=sorted(index.items())
         write_json(old_file,series)
         print('Last dates:',{k:rows[-1][0] for k,rows in series.items()})
-    path=DIRECTORY/'quotes.json'
-    previous=json.loads(path.read_text()) if path.exists() else {}
     tse=dict(previous.get('ted',[]))
     try:
         tse.update(tehran_index(read(TEPIX,'ted')))
@@ -145,6 +151,8 @@ if __name__=='__main__':
         from email.utils import parsedate_to_datetime
         dt=re.findall('^date: (.*)$',(opt.samples/'q.headers').read_text(),re.M|re.I)[-1]
         payload['checked']=parsedate_to_datetime(dt).isoformat()
+    if opt.daily_if_needed:
+        payload['history_checked']=today
     payload['ted']=tse
     print('Quotes:',len(payload['items']),'TEDPIX:',tse[-1],'checked:',payload['checked'])
     write_json(DIRECTORY/'quotes.json',payload)
