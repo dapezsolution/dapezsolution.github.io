@@ -20,6 +20,11 @@
 <link rel="icon" href="assets/markets/icon.svg" type="image/svg+xml">
 <script defer src="assets/markets/market-kit.js"></script>
 <script defer src="assets/markets/ticker.js"></script>
+<style>
+.ds-strip:not(:has([data-tape="global"][aria-pressed="true"])) + .gtape {display:none}
+#global-tape .gtape-credit {position:static;text-align:right;padding:2px 12px 5px;font-size:11px}
+#global-tape .gtape-credit a {color:#b7c8ec}
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -62,11 +67,26 @@
 
 <section class="ds-strip" aria-label="Market prices"><div class="wrap">
  <div class="ds-select">
-  <div class="ds-switch"><button data-tape="iran" aria-pressed="true">Iran</button><button data-tape="global" aria-pressed="false">Global</button></div>
+  <div class="ds-switch"><button data-tape="iran" aria-pressed="true">Iran</button><button data-tape="global" aria-controls="global-tape" aria-pressed="false">Global</button></div>
   <div class="ds-state"><i id="dot"></i><span id="status">Loading…</span></div>
  </div>
  <div id="tape-list"><a href="markets.html?symbol=usd">USD / Toman</a><a href="markets.html?symbol=eur">EUR / Toman</a><a href="markets.html?symbol=gold">18K gold</a><a href="markets.html?symbol=ted">TEDPIX</a></div>
 </div></section>
+<div class="gtape" id="global-tape" aria-label="Global markets">
+  <div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div>
+  <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
+  {"symbols": [{"proName": "CAPITALCOM:DXY", "title": "Dollar index"}, {"proName": "FX:EURUSD", "title": "EUR/USD"}, {"proName": "FX:GBPUSD", "title": "GBP/USD"}, {"proName": "FX:USDJPY", "title": "USD/JPY"}, {"proName": "OANDA:XAUUSD", "title": "Gold"}, {"proName": "OANDA:XAGUSD", "title": "Silver"}, {"proName": "FOREXCOM:SPXUSD", "title": "S&P 500"}, {"proName": "FOREXCOM:NSXUSD", "title": "Nasdaq 100"}, {"proName": "BITSTAMP:BTCUSD", "title": "Bitcoin"}, {"proName": "BITSTAMP:ETHUSD", "title": "Ethereum"}, {"proName": "BITSTAMP:XRPUSD", "title": "XRP"}], "showSymbolLogo": true, "isTransparent": true, "displayMode": "regular", "colorTheme": "dark", "locale": "en"}
+  </script></div>
+  <div class="gtape-credit"><a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank">Live prices by TradingView</a></div>
+</div>
+<style>
+.gtape { background: #0b1a40; border-bottom: 1px solid var(--line); position: relative; min-height: 46px; overflow: hidden; }
+.gtape .tradingview-widget-container { height: 46px; max-width: 100%; overflow: hidden; }
+.gtape iframe { max-width: 100%; }
+.gtape-credit { position: absolute; right: 8px; bottom: 1px; font-size: 0.62rem; line-height: 1; }
+.gtape-credit a { color: #7f8db3; text-decoration: none; }
+.gtape-credit a:hover { color: #e9edf7; }
+</style>
 <div class="ds-links"><div class="wrap">
  <a href="markets.html">All markets ↗</a>
  <a href="calculator.html">Calculator</a>
@@ -130,21 +150,7 @@
 <details><summary>Market snapshot · 18 November 2026</summary><div class="ticker" aria-label="Key indicators"><div class="wrap"><ul><li><span class="tk-k">TSE All-Share</span><span class="tk-v">8,391,868</span><span class="tk-c down">-1.24%</span></li><li><span class="tk-k">USD, free market</span><span class="tk-v">266,670 IRT</span></li><li><span class="tk-k">Gold 18k, gram</span><span class="tk-v">24.48m IRT</span><span class="tk-c down">-0.89%</span></li><li><span class="tk-k">Inflation, Oct</span><span class="tk-v">76.8%</span><span class="tk-c ">annual</span></li></ul><span class="tk-asof">Close, 18 Nov 2026</span></div></div></details>
   <details><summary>How we research Iran</summary><p class="lede">Most data on Iran exists. It is published in Persian, spread across many sources and rarely explained. We collect it, check it and turn it into research that companies, analysts and investors outside the country can use.</p></details>
 </section>
-<div class="gtape" aria-label="Global markets">
-  <div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div>
-  <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
-  {"symbols": [{"proName": "CAPITALCOM:DXY", "title": "Dollar index"}, {"proName": "FX:EURUSD", "title": "EUR/USD"}, {"proName": "FX:GBPUSD", "title": "GBP/USD"}, {"proName": "FX:USDJPY", "title": "USD/JPY"}, {"proName": "OANDA:XAUUSD", "title": "Gold"}, {"proName": "OANDA:XAGUSD", "title": "Silver"}, {"proName": "FOREXCOM:SPXUSD", "title": "S&P 500"}, {"proName": "FOREXCOM:NSXUSD", "title": "Nasdaq 100"}, {"proName": "BITSTAMP:BTCUSD", "title": "Bitcoin"}, {"proName": "BITSTAMP:ETHUSD", "title": "Ethereum"}, {"proName": "BITSTAMP:XRPUSD", "title": "XRP"}], "showSymbolLogo": true, "isTransparent": true, "displayMode": "regular", "colorTheme": "dark", "locale": "en"}
-  </script></div>
-  <div class="gtape-credit"><a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank">Live prices by TradingView</a></div>
-</div>
-<style>
-.gtape { background: #0b1a40; border-bottom: 1px solid var(--line); position: relative; min-height: 46px; overflow: hidden; }
-.gtape .tradingview-widget-container { height: 46px; max-width: 100%; overflow: hidden; }
-.gtape iframe { max-width: 100%; }
-.gtape-credit { position: absolute; right: 8px; bottom: 1px; font-size: 0.62rem; line-height: 1; }
-.gtape-credit a { color: #7f8db3; text-decoration: none; }
-.gtape-credit a:hover { color: #e9edf7; }
-</style>
+
 <section class="band"><div class="wrap">
   <h2>What we do</h2>
   <p class="sub">Research and hands-on support, built on primary Persian sources and delivered in English or Italian.</p>
