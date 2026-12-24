@@ -29,5 +29,6 @@
    if(MarketData.current)update();
   });
  }
- MarketData.start(update);
+ if(document.querySelector('.dashboard'))document.addEventListener('market-data',update);
+ else MarketData.start(update);
 })();

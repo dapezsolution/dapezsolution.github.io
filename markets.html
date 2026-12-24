@@ -11,13 +11,20 @@
 <link rel="alternate" hreflang="x-default" href="https://dapezsolutions.com/markets.html">
 <meta name="description" content="Track Iran’s free-market exchange rates, gold prices and the Tehran Stock Exchange alongside global forex, commodities and inflation.">
 <link rel="preload" href="assets/markets/dmsans.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="assets/markets/markets.css?v=navy1">
+
 <script src="assets/markets/market-kit.js" defer></script>
-<script src="assets/markets/markets.js" defer></script>
+<script src="assets/markets/ticker.js?v=shared1" defer></script>
+<script src="assets/markets/markets.js?v=shared1" defer></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-D3DMBY30LT"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-D3DMBY30LT');</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="assets/markets/site-frame.css">
+<link rel="stylesheet" href="assets/markets/site-frame.css?v=home2">
+<style>
+.ds-strip:not(:has([data-tape="global"][aria-pressed="true"])) + .gtape {display:none}
+#global-tape .gtape-credit {position:static;text-align:right;padding:2px 12px 5px;font-size:11px}
+#global-tape .gtape-credit a {color:#b7c8ec}
+</style>
+
 </head>
 <body class="markets">
 <svg width="0" height="0" class="sprites" aria-hidden="true"><defs><symbol id="i-mail" viewBox="0 0 24 24"><rect x="2.25" y="4.5" width="19.5" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 9a8.5 8.5 0 1 0 .2 6M20 4v5h-5"/></symbol><symbol id="i-out" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol><symbol id="i-expand" viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12l-5-5m5 5 5-5M4 16v4h16v-4"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M3 12h18"/></symbol><symbol id="i-trend" viewBox="0 0 24 24"><path d="m2 18 6-7 5 4L22 5M15 5h7v7"/></symbol><symbol id="i-bar" viewBox="0 0 24 24"><path d="M4 20v-7m6 7V6m6 14V9m5 11V3"/></symbol><symbol id="i-bank" viewBox="0 0 24 24"><path d="M2 9 12 3l10 6H2Zm3 3v6m5-6v6m4-6v6m5-6v6M2 21h20"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol></defs></svg>
@@ -26,21 +33,76 @@
     <a class="brand" href="./" aria-label="DapezSolution"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22.5" fill="none" stroke="var(--blue)" stroke-width="1.5"/><circle cx="24" cy="24" r="18" fill="none" stroke="var(--gold)" stroke-width="1"/><text x="16.5" y="30" font-family="Georgia, serif" font-size="17" font-weight="700" fill="var(--blue)" text-anchor="middle">D</text><text x="30" y="30" font-family="Georgia, serif" font-size="17" font-weight="700" fill="var(--gold)" text-anchor="middle">S</text></svg><span class="brand-name"><b>Dapez</b><i>Solution</i></span></a>
     <button class="menu-btn" id="hamb" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav class="nav" id="nav" aria-label="Main">
-      <a class="market-link" aria-current="page" href="markets.html">Markets</a><a href="services.html">Services</a><a href="research.html">Reports</a><a href="articles.html">Articles</a><a href="newsletter.html">Newsletter</a><a href="about.html">About</a><a href="contact.html">Contact</a>
+      <a class="market-link" href="markets.html">Markets</a><a href="services.html">Services</a><a href="research.html">Reports</a><a href="articles.html">Articles</a><a href="newsletter.html">Newsletter</a><a href="about.html">About</a><a href="contact.html">Contact</a>
       <a class="lang" data-language href="it/markets.html" hreflang="it" lang="it" title="Italiano">IT</a>
       <a class="btn-sm" href="newsletter.html">Subscribe</a>
     </nav>
   </div>
 </header>
-<div class="market-tools"><div class="wrap"><a href="./">Home</a> <a href="calculator.html">Calculator</a> <a href="news.html">News</a> <a href="history.html">History</a></div></div>
+<div class="site-alert" id="site-alert" role="region" aria-label="New report" data-id="auto-2026-12-20">
+  <div class="wrap">
+    <span class="sa-tag">New report</span>
+    <a class="sa-link" href="reports/iran-automotive-industry-2026.html">How big is Iran’s automotive market? <b>Read the report&nbsp;→</b></a>
+    <button type="button" class="sa-x" aria-label="Close">&times;</button>
+  </div>
+</div>
+<style>
+.site-alert { background: var(--gold); color: #141b2e; }
+.site-alert .wrap { display: flex; align-items: center; gap: 12px; padding-block: 9px; font-size: 0.92rem; }
+.sa-tag { flex: none; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; background: #141b2e; color: #fff; padding: 3px 8px; border-radius: 3px; }
+.sa-link { color: #141b2e; text-decoration: none; flex: 1; min-width: 0; }
+.sa-link:hover { text-decoration: underline; }
+.sa-x { flex: none; background: none; border: 0; font-size: 1.4rem; line-height: 1; color: #141b2e; cursor: pointer; padding: 0 4px; }
+@media (max-width: 640px) { .site-alert .wrap { font-size: 0.86rem; align-items: flex-start; } }
+</style>
+<script>
+(function () {
+  var a = document.getElementById('site-alert'); if (!a) return;
+  var k = 'alert-closed-' + a.getAttribute('data-id');
+  try { if (localStorage.getItem(k)) a.hidden = true; } catch (e) {}
+  a.querySelector('.sa-x').addEventListener('click', function () { a.hidden = true; try { localStorage.setItem(k, '1'); } catch (e) {} });
+})();
+</script>
+
 <main>
+
+<section class="ds-strip" aria-label="Market prices"><div class="wrap">
+ <div class="ds-select">
+  <div class="ds-switch"><button data-tape="iran" aria-pressed="true">Iran</button><button data-tape="global" aria-controls="global-tape" aria-pressed="false">Global</button></div>
+  <div class="ds-state"><i id="dot"></i><span id="status">Loading…</span></div>
+ </div>
+ <div id="tape-list"><a href="markets.html?symbol=usd">USD / Toman</a><a href="markets.html?symbol=eur">EUR / Toman</a><a href="markets.html?symbol=gold">18K gold</a><a href="markets.html?symbol=ted">TEDPIX</a></div>
+</div></section>
+<div class="gtape" id="global-tape" aria-label="Global markets">
+  <div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div>
+  <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
+  {"symbols": [{"proName": "CAPITALCOM:DXY", "title": "Dollar index"}, {"proName": "FX:EURUSD", "title": "EUR/USD"}, {"proName": "FX:GBPUSD", "title": "GBP/USD"}, {"proName": "FX:USDJPY", "title": "USD/JPY"}, {"proName": "OANDA:XAUUSD", "title": "Gold"}, {"proName": "OANDA:XAGUSD", "title": "Silver"}, {"proName": "FOREXCOM:SPXUSD", "title": "S&P 500"}, {"proName": "FOREXCOM:NSXUSD", "title": "Nasdaq 100"}, {"proName": "BITSTAMP:BTCUSD", "title": "Bitcoin"}, {"proName": "BITSTAMP:ETHUSD", "title": "Ethereum"}, {"proName": "BITSTAMP:XRPUSD", "title": "XRP"}], "showSymbolLogo": true, "isTransparent": true, "displayMode": "regular", "colorTheme": "dark", "locale": "en"}
+  </script></div>
+  <div class="gtape-credit"><a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank">Live prices by TradingView</a></div>
+</div>
+<style>
+.gtape { background: #0b1a40; border-bottom: 1px solid var(--line); position: relative; min-height: 46px; overflow: hidden; }
+.gtape .tradingview-widget-container { height: 46px; max-width: 100%; overflow: hidden; }
+.gtape iframe { max-width: 100%; }
+.gtape-credit { position: absolute; right: 8px; bottom: 1px; font-size: 0.62rem; line-height: 1; }
+.gtape-credit a { color: #7f8db3; text-decoration: none; }
+.gtape-credit a:hover { color: #e9edf7; }
+</style>
+<div class="ds-links"><div class="wrap">
+ <a href="#quotes">All markets ↗</a>
+ <a href="calculator.html">Calculator</a>
+ <a href="news.html">Iran news</a>
+ <a href="history.html">Price history</a>
+ <span>TGJU · Hamed Saghafi · Tehran time</span>
+</div></div>
+<div class="dashboard">
 <div class="banner"><div class="wrap banner-inner">
-  <h1>Iran &amp; global markets</h1>
+  <p class="eyebrow">Market dashboard</p><h1>Iran &amp; global markets</h1>
   <div class="zones"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span>Tehran <b data-zone="Asia/Tehran">--:--</b></span><span>Rome <b data-zone="Europe/Rome">--:--</b></span><span>New York <b data-zone="America/New_York">--:--</b></span></div>
 </div></div>
 <div class="wrap desk">
   <div class="desk-tools">
-    <div class="status"><span id="dot"></span><span id="status" role="status">Loading prices…</span><button id="refresh" aria-label="Refresh data" title="Refresh now"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg></button></div>
+    <div class="status"><button id="refresh" aria-label="Refresh data" title="Refresh now"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg></button></div>
     <div class="unit-buttons" role="group" aria-label="Iranian currency unit">
      <button data-unit="toman" aria-pressed="true">Toman</button><button data-unit="rial" aria-pressed="false">Rial</button>
     </div>
@@ -88,7 +150,7 @@
   </div>
   <div class="sources"><button class="bare" data-about="all"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>Sources & methodology</button><span>Indicative prices. Quotes may be delayed.</span></div>
 </div>
-</main>
+</div></main>
 <footer class="site-footer">
   <div class="wrap">
     <div>
@@ -125,6 +187,6 @@
     </div>
   </div>
 </footer>
-<dialog id="modal" aria-labelledby="dialog-title"><div class="modal-head"><h2 id="dialog-title"></h2><button class="bare" id="close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div><div id="dialog-content"></div></dialog>
+<div class="dashboard"><dialog id="modal" aria-labelledby="dialog-title"><div class="modal-head"><h2 id="dialog-title"></h2><button class="bare" id="close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div><div id="dialog-content"></div></dialog></div>
 </body>
 </html>

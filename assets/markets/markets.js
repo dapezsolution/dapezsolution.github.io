@@ -203,7 +203,7 @@ function expand(on){
  $('expand').innerHTML=icons(on?'close':'expand');
  $('expand').title=title;
  $('expand').setAttribute('aria-label',title);
- for(const child of document.querySelectorAll('header,.banner,.desk-tools,#quotes,.board>section:not(.trend),.sources,footer'))child.inert=on;
+ for(const child of document.querySelectorAll('header,.site-alert,.ds-strip,.gtape,.ds-links,.banner,.desk-tools,#quotes,.board>section:not(.trend),.sources,footer'))child.inert=on;
  $('expand').focus({preventScroll:true});
 }
 function menu(on){
@@ -211,6 +211,7 @@ function menu(on){
  $('hamb').setAttribute('aria-expanded',on);
 }
 function render(){
+ document.dispatchEvent(new Event('market-data'));
  $('board').hidden=false;
  renderTables();
  renderChart();

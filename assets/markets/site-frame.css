@@ -1,44 +1,53 @@
-/* Site navigation and footer, isolated from chart and table styles. */
-.markets :is(.site-header,.site-footer,.market-tools){
-  font: 400 16px/1.5 "Source Sans 3",Arial,sans-serif;
+@import url("markets.css?v=navy1") layer(widgets);
+@import url("../style.css?v=20261112b");
+@import url("../market.css");
+@import url("ticker.css");
+
+/* Clear the old standalone navigation rules beneath the shared homepage styles. */
+.markets header{--blue:inherit;--gold:inherit;color:var(--ink)}
+.site-header nav{height:auto;font-weight:400;background:transparent;--blue:inherit;--gold:inherit;color:inherit}
+.site-header nav a{height:auto;display:block}
+.site-header .brand,.site-footer .brand{font:inherit;letter-spacing:normal}
+.site-header .brand{letter-spacing:-.65px}
+.site-footer{background:var(--bg)}
+.site-footer b{width:auto;margin:0}
+.site-header .brand b{color:var(--blue)}
+.site-header .nav .market-link{color:var(--blue)}
+.site-header .nav .btn-sm{background:var(--blue)}
+@media(max-width:900px){.site-header .nav{background:var(--bg);max-height:76dvh;overflow:auto}}
+.dashboard{font:15px/1.45 var(--body);color:var(--ink)}
+.dashboard .wrap{max-width:1240px}
+.dashboard .banner{background:var(--bg);color:var(--ink)}
+.dashboard .banner:before,.dashboard .banner:after{content:none}
+.dashboard .banner-inner{height:auto;padding-block:34px 16px}
+.dashboard h1{font-size:clamp(32px,4vw,48px);letter-spacing:-.03em;margin-bottom:14px}
+.dashboard h2{font:700 20px/1.32 var(--body);margin:0}
+.dashboard .desk{margin-top:0}
+.dashboard .zones,.dashboard .zones b,.dashboard .status,.dashboard .unit-buttons button{color:var(--ink)}
+.dashboard .zones .icon{color:var(--gold)}
+.dashboard .unit-buttons{background:var(--surface);border-color:var(--line)}
+.dashboard .unit-buttons [aria-pressed=true]{background:var(--blue);color:var(--on-blue)}
+.dashboard .panel,.dashboard .quote{border-radius:5px;box-shadow:none;background:var(--surface);border-color:var(--line)}
+.dashboard .quote[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 2px var(--gold)}
+.dashboard .quote-head,.dashboard .notes{color:var(--ink)}
+.dashboard .quote:hover{border-color:var(--blue)}
+.dashboard .panel{border-top:3px solid var(--gold)}
+.dashboard .row,.dashboard .chart-tools button,.dashboard .selector-row{border-color:var(--line)}
+.dashboard #error{max-width:none;margin:0 0 16px}
+.dashboard #quotes{scroll-margin-top:86px}
+.dashboard .chart-bottom a,.dashboard .forex-foot a,.dashboard .macro-source a,.dashboard .notes a{color:var(--blue)}
+.dashboard dialog,.dashboard .modal-head{background:var(--surface)}
+@media(prefers-color-scheme:dark){
+ .dashboard{--up:#52e1b6;--down:#ff8998}
+ .dashboard .up{background:#113737}.dashboard .down{background:#412338}
+ .dashboard #error{background:#302a20;color:#f2cf87}
+ .dashboard .periods,.dashboard .segments{background:var(--bg)}
+ .dashboard :is(.periods,.segments,.chart-tools) button{color:var(--muted)}
+ .dashboard :is(.periods,.segments) button[aria-pressed=true],.dashboard button.row:hover,.dashboard button.row[aria-pressed=true],.dashboard .selector-row.selected,.dashboard .selector-row:hover,.dashboard .bare:hover,.dashboard .chart-tools button:hover{background:#25365b;color:var(--ink);box-shadow:none}
+ .dashboard #plot text{fill:var(--muted)}
+ .dashboard #plot [stroke-dasharray]{stroke:var(--line)}
+ .dashboard #plot [stroke="#245ccc"]{stroke:var(--blue)}
 }
-.markets :is(.site-header,.site-footer,.market-tools) .wrap{
-  max-width:1080px;padding-inline:max(20px,env(safe-area-inset-left));
-}
-.markets .brand{gap:10px;letter-spacing:normal;font:20px "Libre Caslon Text",Georgia,serif}
-.markets .brand svg{width:38px;height:38px}
-.markets .brand-name i{font-weight:700}
-.markets .site-header{position:sticky;top:0;z-index:20;background:#13285f}
-.markets .site-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px}
-.markets .site-header nav{background:inherit;font-size:14px;font-weight:400;gap:clamp(10px,1.32vw,18px);white-space:nowrap}
-.markets .site-header nav a{display:block;height:auto;border:0}
-.markets .site-header nav [aria-current]:after{display:none}
-.markets .site-header .market-link{box-shadow:inset 0 -2px var(--gold)}
-.markets .site-header .lang,.markets .menu-btn{border:1px solid #93a8cf;padding:4px 9px;border-radius:3px;font-weight:700}
-.markets .site-header .btn-sm{background:white;color:#13285f;padding:7px 14px;border-radius:3px;font-weight:700}
-.markets .site-header .btn-sm:hover{background:#ffcf78;color:#13285f}
-.markets .menu-btn{display:none}
-.markets .market-tools{background:#0b2148;border-top:1px solid #ffffff30;color:#dae5ff;font-size:14px}
-.market-tools .wrap{display:flex;gap:clamp(12px,3vw,28px);flex-wrap:wrap}
-.market-tools a{padding-block:9px}
-.market-tools a:hover{color:#ffcf78}
-.markets .site-footer{background:#fbfcfe;--blue:#1f3f96;--gold:#a57c22;--ink:#141b2e;--muted:#55607a}
-.markets .site-footer .wrap{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:32px;padding-block:36px;font-size:.92rem}
-.site-footer .wrap>*{min-width:0;overflow-wrap:anywhere}
-.markets .site-footer .brand b{color:var(--blue);margin:0;width:auto}
-.site-footer h4{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);margin:0 0 10px}
-.site-footer ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
-.site-footer .legal{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px;font-size:.84rem}
-.site-footer .legal p{margin:0 0 6px}
-@media(max-width:1020px){
- .markets .menu-btn{display:block}
- .markets .site-header nav{display:none;position:absolute;top:100%;left:0;right:0;height:auto;max-height:75dvh;overflow:auto;background:#13285f}
- .markets .site-header nav.open{display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:8px 20px 18px}
- .markets .site-header nav a{padding:10px 0;width:100%}
- .markets .site-header nav :is(.lang,.btn-sm){margin-top:8px;width:auto;padding:7px 14px}
-}
-@media(max-width:720px){
- .markets .site-footer .wrap{grid-template-columns:1fr}
- .markets .market-tools{font-size:13px}
- .markets .market-tools .wrap{justify-content:space-between;gap:6px}
-}
+.dashboard .trend.enlarged{z-index:40}
+.dashboard .eyebrow{color:var(--blue)}
+.site-header .nav .lang{border:1px solid var(--line)}
