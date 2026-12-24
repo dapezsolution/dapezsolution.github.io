@@ -85,6 +85,15 @@ main.wrap { max-width: 860px; }
 table td, table th { white-space: normal; }
 hr { border: 0; border-top: 1px solid var(--line); margin: 40px 0; }
 </style>
+<link rel="stylesheet" href="../assets/markets/ticker.css">
+<script defer src="../assets/markets/market-kit.js"></script>
+<script defer src="../assets/markets/ticker.js?v=fx1"></script>
+<style>
+.ds-strip:not(:has([data-tape="global"][aria-pressed="true"])) + .gtape {display:none}
+#global-tape .gtape-credit {position:static;text-align:right;padding:2px 12px 5px;font-size:11px}
+#global-tape .gtape-credit a {color:#b7c8ec}
+</style>
+<link rel="stylesheet" href="../assets/markets/forex.css">
 </head>
 <body>
 
@@ -112,7 +121,46 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 40px 0; }
     </nav>
   </div>
 </header>
-<div class="gtape" aria-label="Mercati globali">
+
+<script>
+(function () { var b = document.querySelector('.menu-btn'), n = document.getElementById('nav');
+  if (b && n) b.addEventListener('click', function () { var o = n.classList.toggle('open'); b.setAttribute('aria-expanded', o ? 'true' : 'false'); }); })();
+</script>
+<!--/site-top-->
+
+<div class="site-alert" id="site-alert" role="region" aria-label="Nuovo rapporto" data-id="auto-2026-12-20">
+  <div class="wrap">
+    <span class="sa-tag">Nuovo rapporto</span>
+    <a class="sa-link" href="../reports/iran-automotive-industry-2026-it.html">Quanto vale il mercato automobilistico iraniano? <b>Leggi il rapporto&nbsp;→</b></a>
+    <button type="button" class="sa-x" aria-label="Chiudi">&times;</button>
+  </div>
+</div>
+<style>
+.site-alert { background: var(--gold); color: #141b2e; }
+.site-alert .wrap { display: flex; align-items: center; gap: 12px; padding-block: 9px; font-size: 0.92rem; }
+.sa-tag { flex: none; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; background: #141b2e; color: #fff; padding: 3px 8px; border-radius: 3px; }
+.sa-link { color: #141b2e; text-decoration: none; flex: 1; min-width: 0; }
+.sa-link:hover { text-decoration: underline; }
+.sa-x { flex: none; background: none; border: 0; font-size: 1.4rem; line-height: 1; color: #141b2e; cursor: pointer; padding: 0 4px; }
+@media (max-width: 640px) { .site-alert .wrap { font-size: 0.86rem; align-items: flex-start; } }
+</style>
+<script>
+(function () {
+  var a = document.getElementById('site-alert'); if (!a) return;
+  var k = 'alert-closed-' + a.getAttribute('data-id');
+  try { if (localStorage.getItem(k)) a.hidden = true; } catch (e) {}
+  a.querySelector('.sa-x').addEventListener('click', function () { a.hidden = true; try { localStorage.setItem(k, '1'); } catch (e) {} });
+})();
+</script>
+
+<section class="ds-strip" aria-label="Quotazioni di mercato"><div class="wrap">
+ <div class="ds-select">
+  <div class="ds-switch"><button data-tape="iran" aria-pressed="true">Iran</button><button data-tape="global" aria-controls="global-tape" aria-pressed="false">Mondo</button></div>
+  <div class="ds-state"><i id="dot"></i><span id="status">Caricamento…</span></div>
+ </div>
+ <div id="tape-list"><a href="../it/markets.html?symbol=usd">USD / Toman</a><a href="../it/markets.html?symbol=eur">EUR / Toman</a><a href="../it/markets.html?symbol=gold">Oro 18 kt</a><a href="../it/markets.html?symbol=ted">TEDPIX</a></div>
+</div></section>
+<div class="gtape" id="global-tape" aria-label="Mercati globali">
   <div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div>
   <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
   {"symbols": [{"proName": "CAPITALCOM:DXY", "title": "Indice dollaro"}, {"proName": "FX:EURUSD", "title": "EUR/USD"}, {"proName": "FX:GBPUSD", "title": "GBP/USD"}, {"proName": "FX:USDJPY", "title": "USD/JPY"}, {"proName": "OANDA:XAUUSD", "title": "Oro"}, {"proName": "OANDA:XAGUSD", "title": "Argento"}, {"proName": "FOREXCOM:SPXUSD", "title": "S&P 500"}, {"proName": "FOREXCOM:NSXUSD", "title": "Nasdaq 100"}, {"proName": "BITSTAMP:BTCUSD", "title": "Bitcoin"}, {"proName": "BITSTAMP:ETHUSD", "title": "Ethereum"}, {"proName": "BITSTAMP:XRPUSD", "title": "XRP"}], "showSymbolLogo": true, "isTransparent": true, "displayMode": "regular", "colorTheme": "dark", "locale": "it"}
@@ -127,12 +175,14 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 40px 0; }
 .gtape-credit a { color: #7f8db3; text-decoration: none; }
 .gtape-credit a:hover { color: #e9edf7; }
 </style>
-<script>
-(function () { var b = document.querySelector('.menu-btn'), n = document.getElementById('nav');
-  if (b && n) b.addEventListener('click', function () { var o = n.classList.toggle('open'); b.setAttribute('aria-expanded', o ? 'true' : 'false'); }); })();
-</script>
-<!--/site-top-->
-
+<div class="ds-links"><div class="wrap">
+ <a href="../it/markets.html">Mercati ↗</a>
+ <a href="../it/calculator.html">Calcolatore</a>
+ <a href="../it/calculator.html?mode=forex">Forex</a>
+ <a href="../it/news.html">Notizie</a>
+ <a href="../it/history.html">Archivio</a>
+ <span>TGJU · Hamed Saghafi · Ora di Teheran</span>
+</div></div>
 <main class="wrap">
   <header class="doc">
     <p class="eyebrow">Mercati globali</p>

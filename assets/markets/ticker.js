@@ -9,6 +9,7 @@
   usd:'USD / Toman',eur:'EUR / Toman',gold:t('18K gold / g','Oro 18 kt / g'),ted:'TEDPIX',
   eurusd:'EUR/USD',gbpusd:'GBP/USD',usdjpy:'USD/JPY',xau:'XAU/USD'
  };
+ const market=document.querySelector('.market-link').getAttribute('href');
  let group='iran';
  function update(){
   const list=$('tape-list');
@@ -18,7 +19,7 @@
    const iran=group==='iran',digits=iran?0:['xau','usdjpy'].includes(k)?2:4;
    const price=format(iran&&k!=='ted'?v/10:v,digits);
    const name=titles[k]+(k==='gold'?' · Toman':'');
-   return '<a href="markets.html?symbol='+k+'" title="'+name+' · '+stamps(k)+' '+t('Tehran','Teheran')+'"><span>'+name+'</span><b>'+price+'</b><em class="'+(chg>0?'rise':chg<0?'fall':'')+'">'+percent(chg)+'</em><small>'+stamps(k)+'</small>'+spark(k,false)+'</a>';
+   return '<a href="'+market+'?symbol='+k+'" title="'+name+' · '+stamps(k)+' '+t('Tehran','Teheran')+'"><span>'+name+'</span><b>'+price+'</b><em class="'+(chg>0?'rise':chg<0?'fall':'')+'">'+percent(chg)+'</em><small>'+stamps(k)+'</small>'+spark(k,false)+'</a>';
   }).join('');
   if(active!==-1)list.children[active].focus({preventScroll:true});
  }

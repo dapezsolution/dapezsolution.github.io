@@ -6,7 +6,7 @@
  const currencies=Object.keys(symbols);
  const labels={toman:t('Iranian toman','Toman iraniano'),rial:t('Iranian rial','Rial iraniano')};
  const params=new URLSearchParams(location.search);
- let mode=['currency','gold','return'].includes(params.get('mode'))?params.get('mode'):'currency';
+ let mode=['currency','gold','return','forex'].includes(params.get('mode'))?params.get('mode'):'currency';
  const field=(id,label,value,unit='')=>'<label class="calc-field"><span>'+label+'</span><span class="field-body"><input id="'+id+'" value="'+value+'" type="text" inputmode="decimal" maxlength="30" spellcheck="false" autocomplete="off">'+(unit?'<em>'+unit+'</em>':'')+'</span></label>';
  const picker=(id,label,chosen)=>'<label class="calc-field currency-pick"><span>'+label+'</span><span class="field-body"><span id="'+id+'-flag"></span><select id="'+id+'">'+currencies.map(code=>'<option value="'+code+'" '+(chosen===code?'selected':'')+'>'+symbols[code]+' · '+(labels[code]||names[code][1])+'</option>').join('')+'</select>'+icons('down')+'</span></label>';
  function number(id){
@@ -27,7 +27,68 @@
   return stats(k).v;
  }
  const rateString=(amount,k)=>renderNumber(amount)+ ' '+symbols[k];
+ function forexForm(){
+  const pairs=MarketData.fx;
+  const select=(id,label,options)=>'<label class="calc-field">'+label+'<span class="field-body"><select id="'+id+'">'+options+'</select>'+icons('down')+'</span></label>';
+  const options=pairs.map(k=>'<option value="'+k+'">'+k.slice(0,3).toUpperCase()+'/'+k.slice(3).toUpperCase()+'</option>').join('');
+  $('entry').innerHTML='<div class="two-fields fx-inputs">'+
+   select('pair',t('Currency pair','Coppia valutaria'),options)+
+   select('side',t('Position','Posizione'),'<option value="long">'+t('Buy','Acquisto')+'</option><option value="short">'+t('Sell','Vendita')+'</option>')+
+   field('opening',t('Entry price','Prezzo di apertura'),'')+
+   field('closing',t('Exit price','Prezzo di chiusura'),'')+
+   field('lots',t('Standard lots','Lotti standard'),'1')+
+   field('costs',t('Total costs','Costi totali'),'0')+'</div><button id="use-rate" type="button" disabled></button>';
+  $('formula').textContent=t('One standard lot is 100,000 base currency units. Net P/L is the signed price change times units, less costs in the quote currency. One pip is 0.01 for USD/JPY and 0.0001 otherwise. The exit price is hypothetical.','Un lotto standard equivale a 100.000 unità della valuta base. Il risultato netto è la variazione di prezzo, con segno in base alla posizione, moltiplicata per le unità, meno i costi nella valuta quotata. Un pip vale 0,01 per USD/JPY e 0,0001 per le altre coppie. Il prezzo di chiusura è ipotetico.');
+  $('pair').onchange=()=>{
+   $('opening').value=$('closing').value='';
+   $('costs').value='0';
+   forexOutput();
+  };
+  $('use-rate').onclick=()=>{
+   $('opening').value=renderNumber(stats($('pair').value).v,6);
+   forexOutput();
+  };
+ }
+ function forexOutput(){
+  const pair=$('pair').value, currency=pair.slice(3).toUpperCase();
+  const pip=currency==='JPY'?0.01:0.0001;
+  const quote=MarketData.current?stats(pair).v:null;
+  const rate=$('use-rate');
+  rate.disabled=!(quote>0);
+  rate.textContent=rate.disabled?t('Quote unavailable','Quotazione non disponibile'):t('Use as entry price','Usa come prezzo di apertura')+' · '+renderNumber(quote,6);
+  $('quote-time').textContent=quote?stamps(pair):'';
+  $('open-chart').hidden=false;
+  $('open-chart').href='markets.html?symbol='+pair;
+  $('result-label').textContent=t('Net profit or loss','Utile o perdita netti')+' · '+currency;
+  $('costs').closest('label').firstChild.textContent=t('Total costs','Costi totali')+' ('+currency+')';
+  $('validation').hidden=true;
+  $('result').textContent='—';
+  $('equation').textContent='';
+  if(!$('opening').value||!$('closing').value){
+   $('equation').textContent=t('Enter entry and exit prices to calculate the result.','Inserisci i prezzi di apertura e chiusura per calcolare il risultato.');
+   return;
+  }
+  try{
+   const start=number('opening'),end=number('closing'),lots=number('lots'),costs=number('costs');
+   if(Math.min(start,end,lots)<=0)throw new Error(t('Prices and lots must be positive.','Prezzi e lotti devono essere positivi.'));
+   const delta=(end-start)*($('side').value==='long'?1:-1);
+   const units=lots*100000;
+   const net=delta*units-costs;
+   const answer=renderNumber(Math.abs(net)<1e-8?0:net)+' '+currency;
+   $('result').textContent=answer;
+   $('result').classList.toggle('compact',answer.length>19);
+   $('equation').textContent=renderNumber(delta/pip)+' pip · '+renderNumber(units*pip,4)+' '+currency+'/pip';
+  }catch(err){
+   $('validation').textContent=err.message;
+   $('validation').hidden=false;
+  }
+ }
  function output(){
+  if(mode==='forex'){
+   document.querySelector('[data-language]').search='?mode=forex';
+   if(location.search!=='?mode=forex')window.history.replaceState(null,'','?mode=forex');
+   return forexOutput();
+  }
   const src=mode==='currency'?$('from').value:'gold';
   const dst=mode!=='return'?$('to').value:null;
   const refs=mode==='return'?[]:[...new Set([src,dst].filter(k=>k==='gold'||foreign.includes(k)))];
@@ -79,7 +140,7 @@
   mode=next;
   for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',b.dataset.mode===mode);
   const entry=$('entry');
-  if(mode==='currency'){
+  if(mode==='forex'){forexForm()}else if(mode==='currency'){
    entry.innerHTML=field('amount',t('Amount','Importo'),'100')+'<div class="from-to">'+picker('from',t('From','Da'),from)+'<button id="swap" type="button" aria-label="'+t('Swap currencies','Inverti valute')+'"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h17l-4-4M21 17H4l4 4"/></svg></button>'+picker('to',t('To','A'),to)+'</div><div class="fee">'+field('fee',t('Exchange fee','Commissione di cambio'),'0','%')+'</div>';
    $('swap').onclick=()=>{const prev=$('from').value;$('from').value=$('to').value;$('to').value=prev;output()};
    $('formula').textContent=t('Each currency is valued in Iranian rials at Tehran’s free-market rate. We divide the two rates and deduct your fee from the converted amount.','Usiamo i cambi in rial sul mercato libero di Teheran. Dividiamo i due tassi e sottraiamo la commissione dall’importo convertito.');

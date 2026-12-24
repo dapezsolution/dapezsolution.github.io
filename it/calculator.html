@@ -21,13 +21,14 @@
 
 
 <script src="../assets/markets/market-kit.js" defer></script>
-<script src="../assets/markets/ticker.js?v=shared1" defer></script>
-<script src="../assets/markets/calculator.js?v=frame1" defer></script>
+<script src="../assets/markets/ticker.js?v=fx1" defer></script>
+<script src="../assets/markets/calculator.js?v=fx1" defer></script>
 <link rel="stylesheet" href="../assets/markets/tools.css">
 <link rel="stylesheet" href="../assets/markets/tool-frame.css">
 <script src="../assets/markets/tools.js" defer></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-D3DMBY30LT"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-D3DMBY30LT');</script>
+<link rel="stylesheet" href="../assets/markets/forex.css">
 </head>
 <body class="markets tool calculator">
 <svg width="0" height="0" class="sprites" aria-hidden="true"><defs><symbol id="i-mail" viewBox="0 0 24 24"><rect x="2.25" y="4.5" width="19.5" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 9a8.5 8.5 0 1 0 .2 6M20 4v5h-5"/></symbol><symbol id="i-out" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol><symbol id="i-expand" viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12l-5-5m5 5 5-5M4 16v4h16v-4"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M3 12h18"/></symbol><symbol id="i-trend" viewBox="0 0 24 24"><path d="m2 18 6-7 5 4L22 5M15 5h7v7"/></symbol><symbol id="i-bar" viewBox="0 0 24 24"><path d="M4 20v-7m6 7V6m6 14V9m5 11V3"/></symbol><symbol id="i-bank" viewBox="0 0 24 24"><path d="M2 9 12 3l10 6H2Zm3 3v6m5-6v6m4-6v6m5-6v6M2 21h20"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol></defs></svg>
@@ -94,6 +95,7 @@
 <div class="ds-links"><div class="wrap">
  <a href="markets.html">Mercati ↗</a>
  <a aria-current="page" href="calculator.html">Calcolatore</a>
+ <a href="calculator.html?mode=forex">Forex</a>
  <a href="news.html">Notizie</a>
  <a href="history.html">Archivio</a>
  <span>TGJU · Hamed Saghafi · Ora di Teheran</span>
@@ -110,6 +112,7 @@
   <section class="panel calc-box">
    <div class="mode-switch" role="group" aria-label="Calcolatore">
     <button aria-pressed="true" data-mode="currency"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>Valute</button>
+    <button aria-pressed="false" data-mode="forex">Forex</button>
     <button aria-pressed="false" data-mode="gold"><svg class="icon" aria-hidden="true"><use href="#i-bank"/></svg>Oro</button>
     <button aria-pressed="false" data-mode="return"><svg class="icon" aria-hidden="true"><use href="#i-trend"/></svg>Rendimento</button>
    </div>
