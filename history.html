@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="assets/markets/icon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Market history | DapezSolution</title>
+<link rel="canonical" href="https://dapezsolutions.com/history.html">
+<link rel="alternate" hreflang="en" href="https://dapezsolutions.com/history.html">
+<link rel="alternate" hreflang="it" href="https://dapezsolutions.com/it/history.html">
+<link rel="alternate" hreflang="x-default" href="https://dapezsolutions.com/history.html">
+<meta name="description" content="Download historical Iranian exchange rates, gold prices, TEDPIX, inflation and global forex observations as CSV.">
+<link rel="preload" href="assets/markets/dmsans.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="assets/markets/markets.css">
+<script src="assets/markets/market-kit.js" defer></script>
+<script src="assets/markets/history.js" defer></script>
+<link rel="stylesheet" href="assets/markets/tools.css">
+<script src="assets/markets/tools.js" defer></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-D3DMBY30LT"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-D3DMBY30LT');</script>
+</head>
+<body class="tool history">
+<svg width="0" height="0" class="sprites" aria-hidden="true"><defs><symbol id="i-mail" viewBox="0 0 24 24"><rect x="2.25" y="4.5" width="19.5" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 9a8.5 8.5 0 1 0 .2 6M20 4v5h-5"/></symbol><symbol id="i-out" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol><symbol id="i-expand" viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12l-5-5m5 5 5-5M4 16v4h16v-4"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M3 12h18"/></symbol><symbol id="i-trend" viewBox="0 0 24 24"><path d="m2 18 6-7 5 4L22 5M15 5h7v7"/></symbol><symbol id="i-bar" viewBox="0 0 24 24"><path d="M4 20v-7m6 7V6m6 14V9m5 11V3"/></symbol><symbol id="i-bank" viewBox="0 0 24 24"><path d="M2 9 12 3l10 6H2Zm3 3v6m5-6v6m4-6v6m5-6v6M2 21h20"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol></defs></svg>
+<header><div class="wrap head">
+<a class="brand" href="./" aria-label="DapezSolution"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22.5" fill="none" stroke="var(--blue)" stroke-width="1.5"/><circle cx="24" cy="24" r="18" fill="none" stroke="var(--gold)" stroke-width="1"/><text x="16.5" y="30" font-family="Georgia, serif" font-size="17" font-weight="700" fill="var(--blue)" text-anchor="middle">D</text><text x="30" y="30" font-family="Georgia, serif" font-size="17" font-weight="700" fill="var(--gold)" text-anchor="middle">S</text></svg><span class="brand-name"><b>Dapez</b><i>Solution</i></span></a>
+<nav id="nav" aria-label="Main navigation"><a href="./">Home</a><a href="markets.html">Markets</a><a href="calculator.html">Calculator</a><a href="news.html">News</a><a href="history.html" aria-current="page">History</a><a href="research.html">Reports</a></nav>
+<div class="headtools">
+  <a class="language" href="it/history.html" data-language lang="it" hreflang="it" aria-label="Italiano"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg> IT</a>
+  <a class="subscribe" href="newsletter.html"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>Subscribe</a>
+  <button class="hamb" id="hamb" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+</div>
+</div></header>
+<main><div class="banner"><div class="wrap banner-inner">
+  <h1>Market history</h1>
+  <p class="dek">Explore historical prices and inflation by date.</p><div class="status"><span id="dot"></span><span id="status" role="status">Loading prices…</span><button id="refresh" aria-label="Refresh data" title="Refresh now"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg></button></div>
+
+</div></div>
+<div class="wrap workspace"><noscript>Enable JavaScript to load the market dashboard.</noscript>
+  <p id="error" role="alert" hidden></p>
+  <section class="panel archive">
+ <div class="filters">
+  <label>Market or indicator<select id="asset"></select></label>
+  <label>From<input id="from" type="date"></label>
+  <label>To<input id="to" type="date"></label>
+  <button id="clear">All dates</button><button id="download" class="primary"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> CSV</button>
+ </div>
+ <div class="hist-heading"><h2 id="archive-title"></h2><span id="length"></span>
+ <div role="group" class="segments" id="money"><button data-money="toman" aria-pressed="true">Toman</button><button data-money="rial" aria-pressed="false">Rial</button></div></div>
+ <div id="empty" role="status" hidden></div>
+ <div id="found" hidden>
+ <div class="highlights" id="highlights"></div>
+ <div class="chart-box"><svg id="archive-plot" role="img"></svg></div>
+ <div class="time-labels"><span id="first-date"></span><span id="last-date"></span></div>
+ <p class="records-note" id="record-notes"></p>
+ <table class="archive-rows"><thead><tr><th>Date</th><th id="price-label"></th><th>Change</th></tr></thead><tbody id="records"></tbody></table>
+ <div class="pager">
+ <button id="prev">← Newer</button><span id="page-num"></span><button id="next">Older →</button></div>
+ </div>
+ <div class="archive-foot"><a href="markets.html" id="explore">Interactive chart →</a><a id="provenance" rel="noopener" target="_blank"></a></div>
+ </section></div></main>
+<footer><div class="wrap"><b>© DapezSolution</b><a href="research.html">All reports</a><a href="contact.html">Contact</a><a href="legal.html">Disclaimer &amp; privacy</a></div></footer>
+</body>
+</html>

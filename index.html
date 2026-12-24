@@ -4,15 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DapezSolution | Iran economic and market research</title>
+<link rel="canonical" href="https://dapezsolutions.com/">
+<link rel="alternate" hreflang="en" href="https://dapezsolutions.com/">
+<link rel="alternate" hreflang="it" href="https://dapezsolutions.com/it/">
+<link rel="alternate" hreflang="x-default" href="https://dapezsolutions.com/">
 <meta name="description" content="Independent research on Iran&#x27;s economy and capital market, in plain English. Feasibility studies, market research, capital market and economic reports.">
-<link rel="alternate" hreflang="en" href="https://dapezsolution.github.io/">
-<link rel="alternate" hreflang="it" href="https://dapezsolution.github.io/it/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="assets/style.css?v=20261112b">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-D3DMBY30LT"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-D3DMBY30LT');</script>
+<link rel="stylesheet" href="assets/market.css">
+<link rel="stylesheet" href="assets/markets/ticker.css">
+<link rel="icon" href="assets/markets/icon.svg" type="image/svg+xml">
+<script defer src="assets/markets/market-kit.js"></script>
+<script defer src="assets/markets/ticker.js"></script>
 </head>
 <body>
 <header class="site-header">
@@ -20,16 +27,16 @@
     <a class="brand" href="./" aria-label="DapezSolution"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22.5" fill="none" stroke="var(--blue)" stroke-width="1.5"/><circle cx="24" cy="24" r="18" fill="none" stroke="var(--gold)" stroke-width="1"/><text x="16.5" y="30" font-family="Georgia, serif" font-size="17" font-weight="700" fill="var(--blue)" text-anchor="middle">D</text><text x="30" y="30" font-family="Georgia, serif" font-size="17" font-weight="700" fill="var(--gold)" text-anchor="middle">S</text></svg><span class="brand-name"><b>Dapez</b><i>Solution</i></span></a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav class="nav" id="nav" aria-label="Main">
-      <a href="services.html">Services</a><a href="research.html">Reports</a><a href="articles.html">Articles</a><a href="newsletter.html">Newsletter</a><a href="about.html">About</a><a href="contact.html">Contact</a>
+      <a class="market-link" href="markets.html">Markets</a><a href="services.html">Services</a><a href="research.html">Reports</a><a href="articles.html">Articles</a><a href="newsletter.html">Newsletter</a><a href="about.html">About</a><a href="contact.html">Contact</a>
       <a class="lang" href="it/" hreflang="it" lang="it" title="Italiano">IT</a>
       <a class="btn-sm" href="newsletter.html">Subscribe</a>
     </nav>
   </div>
 </header>
-<div class="site-alert" id="site-alert" role="region" aria-label="New report" data-id="anthropic-ipo-2026-11-20">
+<div class="site-alert" id="site-alert" role="region" aria-label="New report" data-id="auto-2026-12-20">
   <div class="wrap">
     <span class="sa-tag">New report</span>
-    <a class="sa-link" href="articles/anthropic-ipo-record.html">Anthropic's record $81.3bn IPO: who got rich, the first day on Nasdaq, and the risks. <b>Read now &rarr;</b></a>
+    <a class="sa-link" href="reports/iran-automotive-industry-2026.html">How big is Iran’s automotive market? <b>Read the report&nbsp;→</b></a>
     <button type="button" class="sa-x" aria-label="Close">&times;</button>
   </div>
 </div>
@@ -53,7 +60,76 @@
 
 <main>
 
-<div class="ticker" aria-label="Key indicators"><div class="wrap"><ul><li><span class="tk-k">TSE All-Share</span><span class="tk-v">8,391,868</span><span class="tk-c down">-1.24%</span></li><li><span class="tk-k">USD, free market</span><span class="tk-v">266,670 IRT</span></li><li><span class="tk-k">Gold 18k, gram</span><span class="tk-v">24.48m IRT</span><span class="tk-c down">-0.89%</span></li><li><span class="tk-k">Inflation, Oct</span><span class="tk-v">76.8%</span><span class="tk-c ">annual</span></li></ul><span class="tk-asof">Close, 18 Nov 2026</span></div></div>
+<section class="ds-strip" aria-label="Market prices"><div class="wrap">
+ <div class="ds-select">
+  <div class="ds-switch"><button data-tape="iran" aria-pressed="true">Iran</button><button data-tape="global" aria-pressed="false">Global</button></div>
+  <div class="ds-state"><i id="dot"></i><span id="status">Loading…</span></div>
+ </div>
+ <div id="tape-list"><a href="markets.html?symbol=usd">USD / Toman</a><a href="markets.html?symbol=eur">EUR / Toman</a><a href="markets.html?symbol=gold">18K gold</a><a href="markets.html?symbol=ted">TEDPIX</a></div>
+</div></section>
+<div class="ds-links"><div class="wrap">
+ <a href="markets.html">All markets ↗</a>
+ <a href="calculator.html">Calculator</a>
+ <a href="news.html">Iran news</a>
+ <a href="history.html">Price history</a>
+ <span>TGJU · Hamed Saghafi · Tehran time</span>
+</div></div>
+<div class="hero market-hero"><div class="wrap">
+  <div>
+    <p class="eyebrow">Independent research from Tehran</p>
+    <h1>Iran's economy and markets, <em>explained with evidence.</em></h1>
+    <p class="lede">We check Persian data against the original reports and explain what the figures mean for businesses, analysts and investors. Read our research in English or Italian.</p>
+    <div class="actions">
+      <a class="btn" href="newsletter.html">Get the free weekly brief</a>
+      <a class="btn-ghost" href="services.html">See services</a>
+    </div>
+  </div>
+  <aside class="market-panel" aria-labelledby="market-heading">
+    <p class="eyebrow">Tehran market · 21 Dec 2026</p>
+    <h2 id="market-heading">Most stocks rose as the index fell</h2>
+    <p>The TEDPIX fell 0.45% on Monday, yet more than twice as many securities rose as fell. Individuals returned as net buyers.</p>
+    <figure class="breadth">
+      <figcaption>Securities with a price change</figcaption>
+      <div class="breadth-row">
+        <time datetime="2026-12-20">20 Dec</time>
+        <div class="breadth-bar" role="img" aria-label="230 up, 524 down"><span style="flex:230" aria-label="230 advances">230</span><span style="flex:524" aria-label="524 declines">524</span></div>
+      </div>
+      <div class="breadth-row">
+        <time datetime="2026-12-21">21 Dec</time>
+        <div class="breadth-bar" role="img" aria-label="515 up, 229 down"><span style="flex:515" aria-label="515 advances">515</span><span style="flex:229" aria-label="229 declines">229</span></div>
+      </div>
+      <div class="breadth-key"><span>Up</span><span>Down</span><a href="reports/tse-2026-12-21.html#sources">Ravindex</a></div>
+    </figure>
+    <a class="news-more" href="reports/tse-2026-12-21.html">See where the money went →</a>
+  </aside>
+</div></div>
+
+<section class="wrap digest">
+  <h2>Iran economy briefing</h2>
+  <div class="grid g3">
+    <div class="item"><time datetime="2026-12-22">22 Dec 2026 · Trading calendar</time>
+      <a href="https://www.sarpoosh.com/economy/stock-market/stock-market1405091322.html" hreflang="fa">Iran suspended trading on all four exchanges on Tuesday, reversing an earlier announcement.</a>
+      <span class="meta">Sarpoosh / Shafaqna</span></div>
+    <div class="item"><time datetime="2026-12-21">21 Dec 2026 · Currencies</time>
+      <a href="https://www.sarpoosh.com/gold-currency/gold-news/gold-news1405091292.html" hreflang="fa">The euro opened at 310,500 tomans and the dollar at 288,700. Ravindex later quoted the dollar at 288,990.</a>
+      <span class="meta">Sarpoosh / Fararu · <a href="https://ravindex.com/magazine/bazar-1405-09-30" hreflang="fa">Ravindex</a></span></div>
+    <div class="item"><time datetime="2026-11">Oct–Nov 2026 · Aban 1405</time>
+      <a href="https://hamedsaghafi.com/fa/iran-inflation-rate/" hreflang="fa">Average consumer prices across Iran rose 80.1% in the 12 months to Aban compared with the previous 12 months.</a>
+      <span class="meta">Statistical Centre of Iran via Hamed Saghafi</span></div>
+  </div>
+  <details>
+    <summary>Previous briefing · 20 Nov 2026</summary>
+    <aside class="news" aria-labelledby="news-h">
+    <div class="news-head"><h2 id="news-h">Iran economy this week</h2><span>Updated 20 Nov 2026</span></div>
+    <ul><li><span class="news-date">19 Nov</span><span>Tax: the tax administration says new mechanisms prevented about 30 thousand billion tomans of tax evasion. Approved tax revenue for the year is about 2,820 thousand billion tomans.</span><span class="news-src">Iranian National Tax Administration, via Tejarat News</span></li><li><span class="news-date">19 Nov</span><a href="https://www.aljazeera.com/economy/2026/11/19/too-early-to-determine-impact-of-us-siege-on-iran-with-tehran-defiant" target="_blank" rel="noopener">Currency: the Central Bank of Iran says it has secured $30bn in foreign currencies to weather external pressure on the economy.</a><span class="news-src">Central Bank of Iran, via Al Jazeera</span></li><li><span class="news-date">18 Nov</span><a href="articles/fx-for-imports-30bn.html">Currency: the central bank says it supplied about $30.3bn for imports of basic goods, medicine and raw materials from the start of the Iranian year to early November.</a><span class="news-src">Central Bank of Iran, via Tejarat News</span></li><li><span class="news-date">16 Nov</span><a href="https://www.aljazeera.com/news/2026/11/16/iran-braces-for-natural-gas-shortages-during-winter-energy-imbalance" target="_blank" rel="noopener">Energy: the government forecasts a winter peak-demand gas deficit of about 430 million cubic metres per day. The National Iranian Gas Company says household consumption has reached 480 million cubic metres per day. The government has told state bodies to cut their gas use by 20 percent.</a><span class="news-src">National Iranian Gas Company, via Al Jazeera</span></li></ul>
+    <a class="news-more" href="newsletter.html">Get this in your inbox every week</a>
+  </aside>
+  <p data-id="anthropic-ipo-2026-11-20"><span class="sa-tag">New report</span>
+    <a class="sa-link" href="articles/anthropic-ipo-record.html">Anthropic's record $81.3bn IPO: who got rich, the first day on Nasdaq, and the risks. <b>Read now &rarr;</b></a></p>
+</details>
+<details><summary>Market snapshot · 18 November 2026</summary><div class="ticker" aria-label="Key indicators"><div class="wrap"><ul><li><span class="tk-k">TSE All-Share</span><span class="tk-v">8,391,868</span><span class="tk-c down">-1.24%</span></li><li><span class="tk-k">USD, free market</span><span class="tk-v">266,670 IRT</span></li><li><span class="tk-k">Gold 18k, gram</span><span class="tk-v">24.48m IRT</span><span class="tk-c down">-0.89%</span></li><li><span class="tk-k">Inflation, Oct</span><span class="tk-v">76.8%</span><span class="tk-c ">annual</span></li></ul><span class="tk-asof">Close, 18 Nov 2026</span></div></div></details>
+  <details><summary>How we research Iran</summary><p class="lede">Most data on Iran exists. It is published in Persian, spread across many sources and rarely explained. We collect it, check it and turn it into research that companies, analysts and investors outside the country can use.</p></details>
+</section>
 <div class="gtape" aria-label="Global markets">
   <div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div>
   <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
@@ -69,23 +145,6 @@
 .gtape-credit a { color: #7f8db3; text-decoration: none; }
 .gtape-credit a:hover { color: #e9edf7; }
 </style>
-<div class="hero"><div class="wrap">
-  <div>
-    <p class="eyebrow">Independent research from Tehran</p>
-    <h1>Iran's economy and markets, <em>explained with evidence.</em></h1>
-    <p class="lede">Most data on Iran exists. It is published in Persian, spread across many sources and rarely explained. We collect it, check it and turn it into research that companies, analysts and investors outside the country can use.</p>
-    <div class="actions">
-      <a class="btn" href="newsletter.html">Get the free weekly brief</a>
-      <a class="btn-ghost" href="services.html">See services</a>
-    </div>
-  </div>
-  <aside class="news" aria-labelledby="news-h">
-    <div class="news-head"><h2 id="news-h">Iran economy this week</h2><span>Updated 20 Nov 2026</span></div>
-    <ul><li><span class="news-date">19 Nov</span><span>Tax: the tax administration says new mechanisms prevented about 30 thousand billion tomans of tax evasion. Approved tax revenue for the year is about 2,820 thousand billion tomans.</span><span class="news-src">Iranian National Tax Administration, via Tejarat News</span></li><li><span class="news-date">19 Nov</span><a href="https://www.aljazeera.com/economy/2026/11/19/too-early-to-determine-impact-of-us-siege-on-iran-with-tehran-defiant" target="_blank" rel="noopener">Currency: the Central Bank of Iran says it has secured $30bn in foreign currencies to weather external pressure on the economy.</a><span class="news-src">Central Bank of Iran, via Al Jazeera</span></li><li><span class="news-date">18 Nov</span><a href="articles/fx-for-imports-30bn.html">Currency: the central bank says it supplied about $30.3bn for imports of basic goods, medicine and raw materials from the start of the Iranian year to early November.</a><span class="news-src">Central Bank of Iran, via Tejarat News</span></li><li><span class="news-date">16 Nov</span><a href="https://www.aljazeera.com/news/2026/11/16/iran-braces-for-natural-gas-shortages-during-winter-energy-imbalance" target="_blank" rel="noopener">Energy: the government forecasts a winter peak-demand gas deficit of about 430 million cubic metres per day. The National Iranian Gas Company says household consumption has reached 480 million cubic metres per day. The government has told state bodies to cut their gas use by 20 percent.</a><span class="news-src">National Iranian Gas Company, via Al Jazeera</span></li></ul>
-    <a class="news-more" href="newsletter.html">Get this in your inbox every week</a>
-  </aside>
-</div></div>
-
 <section class="band"><div class="wrap">
   <h2>What we do</h2>
   <p class="sub">Research and hands-on support, built on primary Persian sources and delivered in English or Italian.</p>
@@ -115,7 +174,13 @@
 <section class="band"><div class="wrap">
   <h2>Latest reports</h2>
   <p class="sub">Sourced briefs that name industries only, never individual companies.</p>
-  <div class="reports"><a class="report" data-k="market" href="daily.html">
+  <div class="reports"><a class="report" data-k="daily" href="reports/tse-2026-12-21.html">
+  <span class="report-meta">Market close &middot; 21 December 2026</span>
+  <span class="report-title">How much did retail investors buy in Tehran?</span>
+  <span class="report-desc">On 21 December, individual investors bought a net 2.8 trillion tomans in shares and rights. Including equity funds takes the total to 4.2 trillion.</span>
+  <span class="report-cta">Read the analysis</span>
+</a>
+<a class="report" data-k="market" href="daily.html">
   <span class="report-meta">Daily &middot; 22 November 2026</span>
   <span class="report-title">Daily market log: Sunday 22 November 2026 (1 Azar 1405)</span>
   <span class="report-desc">Main index up 0.78% to 8,327,078 at the close, recovering part of Saturday's fall. Individual money flow for the day is not yet confirmed.</span>
@@ -145,7 +210,13 @@
 <section class="band"><div class="wrap">
   <h2>Latest articles</h2>
   <p class="sub">Short, sourced briefs on the news that matters for Iran.</p>
-  <div class="reports"><a class="report" data-k="global" href="articles/anthropic-ipo-record.html">
+  <div class="reports"><a class="report" data-k="iran" href="reports/iran-automotive-industry-2026.html">
+  <span class="report-meta">Iran economy &middot; 20 December 2026</span>
+  <span class="report-title">Iran’s automotive industry: an estimated $11 billion market and the potential for modernization</span>
+  <span class="report-desc">How do Iran’s automakers compare? Production and import figures help size the market, while scenarios explore what fleet renewal could mean for fuel use, jobs and foreign investment.</span>
+  <span class="report-cta">Read the article</span>
+</a>
+<a class="report" data-k="global" href="articles/anthropic-ipo-record.html">
   <span class="report-meta">Global markets &middot; 20 November 2026</span>
   <span class="report-title">Anthropic's record IPO: what was sold, who got rich, and what it did to the market</span>
   <span class="report-desc">980 million shares at $83 raised a record $81.3bn. The stock closed day one up 17% while the S&P 500 fell 2%. Timeline, shareholders, a 10-IPO comparison, index impact and risks.</span>

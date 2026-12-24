@@ -4,15 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DapezSolution | Ricerca economica e di mercato sull&#x27;Iran</title>
+<link rel="canonical" href="https://dapezsolutions.com/it/">
+<link rel="alternate" hreflang="en" href="https://dapezsolutions.com/">
+<link rel="alternate" hreflang="it" href="https://dapezsolutions.com/it/">
+<link rel="alternate" hreflang="x-default" href="https://dapezsolutions.com/">
 <meta name="description" content="Ricerca indipendente sull&#x27;economia e sul mercato dei capitali iraniani. Studi di fattibilità, ricerche di mercato, analisi di borsa e rapporti economici.">
-<link rel="alternate" hreflang="en" href="https://dapezsolution.github.io/">
-<link rel="alternate" hreflang="it" href="https://dapezsolution.github.io/it/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="../assets/style.css?v=20261112b">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-D3DMBY30LT"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-D3DMBY30LT');</script>
+<link rel="stylesheet" href="../assets/market.css">
+<link rel="stylesheet" href="../assets/markets/ticker.css">
+<link rel="icon" href="../assets/markets/icon.svg" type="image/svg+xml">
+<script defer src="../assets/markets/market-kit.js"></script>
+<script defer src="../assets/markets/ticker.js"></script>
 </head>
 <body>
 <header class="site-header">
@@ -20,16 +27,16 @@
     <a class="brand" href="./" aria-label="DapezSolution"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22.5" fill="none" stroke="var(--blue)" stroke-width="1.5"/><circle cx="24" cy="24" r="18" fill="none" stroke="var(--gold)" stroke-width="1"/><text x="16.5" y="30" font-family="Georgia, serif" font-size="17" font-weight="700" fill="var(--blue)" text-anchor="middle">D</text><text x="30" y="30" font-family="Georgia, serif" font-size="17" font-weight="700" fill="var(--gold)" text-anchor="middle">S</text></svg><span class="brand-name"><b>Dapez</b><i>Solution</i></span></a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav class="nav" id="nav" aria-label="Main">
-      <a href="services.html">Servizi</a><a href="research.html">Rapporti</a><a href="articles.html">Articoli</a><a href="newsletter.html">Newsletter</a><a href="about.html">Chi sono</a><a href="contact.html">Contatti</a>
+      <a class="market-link" href="markets.html">Mercati</a><a href="services.html">Servizi</a><a href="research.html">Rapporti</a><a href="articles.html">Articoli</a><a href="newsletter.html">Newsletter</a><a href="about.html">Chi sono</a><a href="contact.html">Contatti</a>
       <a class="lang" href="../" hreflang="en" lang="en" title="English">EN</a>
       <a class="btn-sm" href="newsletter.html">Iscriviti</a>
     </nav>
   </div>
 </header>
-<div class="site-alert" id="site-alert" role="region" aria-label="Nuovo rapporto" data-id="anthropic-ipo-2026-11-20">
+<div class="site-alert" id="site-alert" role="region" aria-label="Nuovo rapporto" data-id="auto-2026-12-20">
   <div class="wrap">
     <span class="sa-tag">Nuovo rapporto</span>
-    <a class="sa-link" href="../articles/anthropic-ipo-record-it.html">L'IPO record di Anthropic da 81,3 miliardi: chi si è arricchito, il primo giorno al Nasdaq e i rischi. <b>Leggi ora &rarr;</b></a>
+    <a class="sa-link" href="../reports/iran-automotive-industry-2026-it.html">Quanto vale il mercato automobilistico iraniano? <b>Leggi il rapporto&nbsp;→</b></a>
     <button type="button" class="sa-x" aria-label="Chiudi">&times;</button>
   </div>
 </div>
@@ -53,7 +60,76 @@
 
 <main>
 
-<div class="ticker" aria-label="Indicatori chiave"><div class="wrap"><ul><li><span class="tk-k">Indice TSE</span><span class="tk-v">8,391,868</span><span class="tk-c down">-1,24%</span></li><li><span class="tk-k">USD, mercato libero</span><span class="tk-v">266,670 IRT</span></li><li><span class="tk-k">Oro 18k, grammo</span><span class="tk-v">24.48m IRT</span><span class="tk-c down">-0,89%</span></li><li><span class="tk-k">Inflazione, ott.</span><span class="tk-v">76.8%</span><span class="tk-c ">annua</span></li></ul><span class="tk-asof">Chiusura, 18 nov 2026</span></div></div>
+<section class="ds-strip" aria-label="Quotazioni di mercato"><div class="wrap">
+ <div class="ds-select">
+  <div class="ds-switch"><button data-tape="iran" aria-pressed="true">Iran</button><button data-tape="global" aria-pressed="false">Mondo</button></div>
+  <div class="ds-state"><i id="dot"></i><span id="status">Caricamento…</span></div>
+ </div>
+ <div id="tape-list"><a href="markets.html?symbol=usd">USD / Toman</a><a href="markets.html?symbol=eur">EUR / Toman</a><a href="markets.html?symbol=gold">Oro 18 kt</a><a href="markets.html?symbol=ted">TEDPIX</a></div>
+</div></section>
+<div class="ds-links"><div class="wrap">
+ <a href="markets.html">Mercati ↗</a>
+ <a href="calculator.html">Calcolatore</a>
+ <a href="news.html">Notizie</a>
+ <a href="history.html">Archivio</a>
+ <span>TGJU · Hamed Saghafi · Ora di Teheran</span>
+</div></div>
+<div class="hero market-hero"><div class="wrap">
+  <div>
+    <p class="eyebrow">Ricerca indipendente da Teheran</p>
+    <h1>Economia e mercati iraniani, <em>spiegati con i dati.</em></h1>
+    <p class="lede">Verifichiamo i dati sulle fonti in persiano e spieghiamo cosa significano per imprese, analisti e investitori. Le nostre ricerche sono disponibili in italiano e in inglese.</p>
+    <div class="actions">
+      <a class="btn" href="newsletter.html">Ricevi la newsletter gratuita</a>
+      <a class="btn-ghost" href="services.html">Vedi i servizi</a>
+    </div>
+  </div>
+  <aside class="market-panel" aria-labelledby="market-heading">
+    <p class="eyebrow">Borsa di Teheran · 21 dic 2026</p>
+    <h2 id="market-heading">La maggioranza dei titoli sale, l’indice scende</h2>
+    <p>Lunedì il TEDPIX ha perso lo 0,45%, ma i titoli in rialzo sono stati più del doppio di quelli in calo. I privati sono tornati acquirenti netti.</p>
+    <figure class="breadth">
+      <figcaption>Titoli con variazione di prezzo</figcaption>
+      <div class="breadth-row">
+        <time datetime="2026-12-20">20 dic</time>
+        <div class="breadth-bar" role="img" aria-label="230 rialzi, 524 ribassi"><span style="flex:230" aria-label="230 rialzi">230</span><span style="flex:524" aria-label="524 ribassi">524</span></div>
+      </div>
+      <div class="breadth-row">
+        <time datetime="2026-12-21">21 dic</time>
+        <div class="breadth-bar" role="img" aria-label="515 rialzi, 229 ribassi"><span style="flex:515" aria-label="515 rialzi">515</span><span style="flex:229" aria-label="229 ribassi">229</span></div>
+      </div>
+      <div class="breadth-key"><span>Rialzi</span><span>Ribassi</span><a href="../reports/tse-2026-12-21-it.html#sources">Ravindex</a></div>
+    </figure>
+    <a class="news-more" href="../reports/tse-2026-12-21-it.html">Leggi l’analisi sui flussi →</a>
+  </aside>
+</div></div>
+
+<section class="wrap digest">
+  <h2>Economia iraniana in breve</h2>
+  <div class="grid g3">
+    <div class="item"><time datetime="2026-12-22">22 dic 2026 · Calendario di borsa</time>
+      <a href="https://www.sarpoosh.com/economy/stock-market/stock-market1405091322.html" hreflang="fa">Martedì le quattro borse iraniane sono rimaste chiuse, contrariamente al primo annuncio.</a>
+      <span class="meta">Sarpoosh / Shafaqna</span></div>
+    <div class="item"><time datetime="2026-12-21">21 dic 2026 · Valute</time>
+      <a href="https://www.sarpoosh.com/gold-currency/gold-news/gold-news1405091292.html" hreflang="fa">In apertura l’euro valeva 310.500 toman e il dollaro 288.700. Ravindex ha poi riportato 288.990 toman per dollaro.</a>
+      <span class="meta">Sarpoosh / Fararu · <a href="https://ravindex.com/magazine/bazar-1405-09-30" hreflang="fa">Ravindex</a></span></div>
+    <div class="item"><time datetime="2026-11">ott–nov 2026 · Aban 1405</time>
+      <a href="https://hamedsaghafi.com/fa/iran-inflation-rate/" hreflang="fa">Nei dodici mesi fino ad Aban i prezzi medi al consumo in Iran sono aumentati dell’80,1% rispetto ai dodici mesi precedenti.</a>
+      <span class="meta">Centro statistico iraniano tramite Hamed Saghafi</span></div>
+  </div>
+  <details>
+    <summary>Rassegna precedente · 20 nov 2026</summary>
+    <aside class="news" aria-labelledby="news-h">
+    <div class="news-head"><h2 id="news-h">L'economia iraniana questa settimana</h2><span>Aggiornato 20 nov 2026</span></div>
+    <ul><li><span class="news-date">19 nov</span><span>Fisco: l'amministrazione fiscale afferma che nuovi meccanismi hanno impedito un'evasione di circa 30 mila miliardi di toman. Le entrate fiscali approvate per l'anno sono di circa 2.820 mila miliardi di toman.</span><span class="news-src">Iranian National Tax Administration, via Tejarat News</span></li><li><span class="news-date">19 nov</span><a href="https://www.aljazeera.com/economy/2026/11/19/too-early-to-determine-impact-of-us-siege-on-iran-with-tehran-defiant" target="_blank" rel="noopener">Valuta: la Banca centrale iraniana afferma di essersi assicurata 30 miliardi di dollari in valute estere per far fronte alle pressioni esterne sull'economia.</a><span class="news-src">Central Bank of Iran, via Al Jazeera</span></li><li><span class="news-date">18 nov</span><a href="../articles/fx-for-imports-30bn-it.html">Valuta: la Banca centrale afferma di aver fornito circa 30,3 miliardi di dollari per importare beni di base, farmaci e materie prime dall'inizio dell'anno iraniano a inizio novembre.</a><span class="news-src">Central Bank of Iran, via Tejarat News</span></li><li><span class="news-date">16 nov</span><a href="https://www.aljazeera.com/news/2026/11/16/iran-braces-for-natural-gas-shortages-during-winter-energy-imbalance" target="_blank" rel="noopener">Energia: il governo prevede un deficit di gas nei picchi invernali di circa 430 milioni di metri cubi al giorno. Secondo la Compagnia nazionale iraniana del gas i consumi domestici hanno raggiunto 480 milioni di metri cubi al giorno. Il governo ha chiesto agli enti pubblici di ridurre i consumi di gas del 20%.</a><span class="news-src">National Iranian Gas Company, via Al Jazeera</span></li></ul>
+    <a class="news-more" href="newsletter.html">Ricevilo ogni settimana via email</a>
+  </aside>
+  <p data-id="anthropic-ipo-2026-11-20"><span class="sa-tag">Nuovo rapporto</span>
+    <a class="sa-link" href="../articles/anthropic-ipo-record-it.html">L'IPO record di Anthropic da 81,3 miliardi: chi si è arricchito, il primo giorno al Nasdaq e i rischi. <b>Leggi ora &rarr;</b></a></p>
+</details>
+<details><summary>Indicatori del 18 novembre 2026</summary><div class="ticker" aria-label="Indicatori chiave"><div class="wrap"><ul><li><span class="tk-k">Indice TSE</span><span class="tk-v">8,391,868</span><span class="tk-c down">-1,24%</span></li><li><span class="tk-k">USD, mercato libero</span><span class="tk-v">266,670 IRT</span></li><li><span class="tk-k">Oro 18k, grammo</span><span class="tk-v">24.48m IRT</span><span class="tk-c down">-0,89%</span></li><li><span class="tk-k">Inflazione, ott.</span><span class="tk-v">76.8%</span><span class="tk-c ">annua</span></li></ul><span class="tk-asof">Chiusura, 18 nov 2026</span></div></div></details>
+  <details><summary>Come lavoriamo</summary><p class="lede">La maggior parte dei dati sull'Iran esiste già. È pubblicata in persiano, dispersa in molte fonti e raramente spiegata. Noi la raccogliamo, la verifichiamo e la trasformiamo in ricerca utilizzabile da aziende, analisti e investitori all'estero.</p></details>
+</section>
 <div class="gtape" aria-label="Mercati globali">
   <div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div>
   <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
@@ -69,23 +145,6 @@
 .gtape-credit a { color: #7f8db3; text-decoration: none; }
 .gtape-credit a:hover { color: #e9edf7; }
 </style>
-<div class="hero"><div class="wrap">
-  <div>
-    <p class="eyebrow">Ricerca indipendente da Teheran</p>
-    <h1>Economia e mercati iraniani, <em>spiegati con i dati.</em></h1>
-    <p class="lede">La maggior parte dei dati sull'Iran esiste già. È pubblicata in persiano, dispersa in molte fonti e raramente spiegata. Noi la raccogliamo, la verifichiamo e la trasformiamo in ricerca utilizzabile da aziende, analisti e investitori all'estero.</p>
-    <div class="actions">
-      <a class="btn" href="newsletter.html">Ricevi la newsletter gratuita</a>
-      <a class="btn-ghost" href="services.html">Vedi i servizi</a>
-    </div>
-  </div>
-  <aside class="news" aria-labelledby="news-h">
-    <div class="news-head"><h2 id="news-h">L'economia iraniana questa settimana</h2><span>Aggiornato 20 nov 2026</span></div>
-    <ul><li><span class="news-date">19 nov</span><span>Fisco: l'amministrazione fiscale afferma che nuovi meccanismi hanno impedito un'evasione di circa 30 mila miliardi di toman. Le entrate fiscali approvate per l'anno sono di circa 2.820 mila miliardi di toman.</span><span class="news-src">Iranian National Tax Administration, via Tejarat News</span></li><li><span class="news-date">19 nov</span><a href="https://www.aljazeera.com/economy/2026/11/19/too-early-to-determine-impact-of-us-siege-on-iran-with-tehran-defiant" target="_blank" rel="noopener">Valuta: la Banca centrale iraniana afferma di essersi assicurata 30 miliardi di dollari in valute estere per far fronte alle pressioni esterne sull'economia.</a><span class="news-src">Central Bank of Iran, via Al Jazeera</span></li><li><span class="news-date">18 nov</span><a href="../articles/fx-for-imports-30bn-it.html">Valuta: la Banca centrale afferma di aver fornito circa 30,3 miliardi di dollari per importare beni di base, farmaci e materie prime dall'inizio dell'anno iraniano a inizio novembre.</a><span class="news-src">Central Bank of Iran, via Tejarat News</span></li><li><span class="news-date">16 nov</span><a href="https://www.aljazeera.com/news/2026/11/16/iran-braces-for-natural-gas-shortages-during-winter-energy-imbalance" target="_blank" rel="noopener">Energia: il governo prevede un deficit di gas nei picchi invernali di circa 430 milioni di metri cubi al giorno. Secondo la Compagnia nazionale iraniana del gas i consumi domestici hanno raggiunto 480 milioni di metri cubi al giorno. Il governo ha chiesto agli enti pubblici di ridurre i consumi di gas del 20%.</a><span class="news-src">National Iranian Gas Company, via Al Jazeera</span></li></ul>
-    <a class="news-more" href="newsletter.html">Ricevilo ogni settimana via email</a>
-  </aside>
-</div></div>
-
 <section class="band"><div class="wrap">
   <h2>Cosa facciamo</h2>
   <p class="sub">Ricerca e supporto operativo, basati su fonti primarie in persiano e consegnati in italiano o in inglese.</p>
@@ -115,7 +174,13 @@
 <section class="band"><div class="wrap">
   <h2>Ultimi rapporti</h2>
   <p class="sub">Analisi documentate che citano solo settori, mai singole società.</p>
-  <div class="reports"><a class="report" data-k="market" href="daily.html">
+  <div class="reports"><a class="report" data-k="daily" href="../reports/tse-2026-12-21-it.html">
+  <span class="report-meta">Chiusura di mercato &middot; 21 dicembre 2026</span>
+  <span class="report-title">Borsa di Teheran, quanto pesano i fondi sugli acquisti dei privati?</span>
+  <span class="report-desc">Il 21 dicembre gli acquisti netti dei privati in azioni e diritti di opzione hanno raggiunto 2.800 miliardi di toman. Con i fondi azionari il totale sale a 4.200 miliardi.</span>
+  <span class="report-cta">Leggi l’analisi</span>
+</a>
+<a class="report" data-k="market" href="daily.html">
   <span class="report-meta">Quotidiano &middot; 22 novembre 2026</span>
   <span class="report-title">Registro quotidiano di mercato: domenica 22 novembre 2026 (1 Azar 1405)</span>
   <span class="report-desc">Indice principale in rialzo dello 0,78% a 8.327.078 in chiusura, recuperando in parte il calo di sabato. Il flusso dei privati della seduta non è ancora confermato.</span>
@@ -145,7 +210,13 @@
 <section class="band"><div class="wrap">
   <h2>Ultimi articoli</h2>
   <p class="sub">Brevi sintesi con fonti sulle notizie che contano per l'Iran.</p>
-  <div class="reports"><a class="report" data-k="global" href="../articles/anthropic-ipo-record-it.html">
+  <div class="reports"><a class="report" data-k="iran" href="../reports/iran-automotive-industry-2026-it.html">
+  <span class="report-meta">Economia iraniana &middot; 20 dicembre 2026</span>
+  <span class="report-title">L’industria automobilistica iraniana: un mercato da circa 11 miliardi di dollari e il potenziale della modernizzazione</span>
+  <span class="report-desc">Un confronto tra i costruttori iraniani e un’analisi di produzione e importazioni. Come cambierebbero i consumi di benzina, l’occupazione e gli investimenti esteri con il rinnovo del parco auto?</span>
+  <span class="report-cta">Leggi l’articolo</span>
+</a>
+<a class="report" data-k="global" href="../articles/anthropic-ipo-record-it.html">
   <span class="report-meta">Mercati globali &middot; 20 novembre 2026</span>
   <span class="report-title">L'IPO record di Anthropic: cosa è stato venduto, chi si è arricchito e l'effetto sul mercato</span>
   <span class="report-desc">980 milioni di azioni a 83 dollari per una raccolta record di 81,3 miliardi. Il titolo chiude il primo giorno a +17% mentre l'S&P 500 perde il 2%. Cronologia, azionisti, confronto con 10 IPO, effetto sugli indici e rischi.</span>

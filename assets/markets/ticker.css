@@ -1,0 +1,53 @@
+@font-face{font-family:DM;src:url(dmsans.ttf) format('truetype');font-weight:100 1000;font-display:swap}
+@font-face{font-family:Caslon;src:url(caslon.ttf) format('truetype');font-weight:400;font-display:swap}
+:root{--body:DM,Arial,sans-serif;--display:Caslon,Georgia,serif}
+.site-header .nav{gap:17px;font-size:14px}
+.site-header .nav .market-link{color:var(--blue);font-weight:700}
+.site-header .brand{letter-spacing:-.65px}
+.site-header .brand-name{font-size:21px}
+.site-header .btn-sm{border-radius:7px}
+.site-header .wrap,.ds-strip .wrap{max-width:1240px}
+.ds-strip{background:linear-gradient(112deg,#0c2348,#173868);color:#fff;font:13px/1.4 DM,Arial,sans-serif}
+.ds-strip a{text-decoration:none;color:inherit}
+.ds-strip .wrap{display:grid;grid-template-columns:155px 1fr;align-items:center;padding-block:15px;gap:16px}
+.ds-select,.ds-switch,.ds-state,.ds-links .wrap,.ds-links a{display:flex;align-items:center}
+.ds-select{flex-direction:column;gap:9px;align-items:flex-start}
+.ds-switch{padding:3px;background:#03193066;border:1px solid #708db455;border-radius:8px}
+.ds-switch button{background:transparent;border:none;font:600 13px DM,Arial,sans-serif;color:#dce7fb;padding:6px 12px;border-radius:5px;cursor:pointer}
+.ds-switch [aria-pressed=true]{background:#fff;color:#162f59}
+.ds-state{font-size:11px;color:#d6e4f6;gap:8px}
+.ds-state #dot{height:6px;width:6px;display:block;border-radius:100%;background:#f1bd5b;margin-left:5px;box-shadow:0 0 0 3px #e9b46123}
+.ds-state #dot.ok{background:#60e3ba;box-shadow:0 0 0 3px #46e3ba22}
+#tape-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#tape-list a{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:1px 9px;padding:0 6px 0 clamp(12px,1.6vw,24px);position:relative;border-left:1px solid #ffffff26;font-variant-numeric:tabular-nums}
+#tape-list a:hover b,#tape-list a:focus-visible b{color:#ffda92}
+#tape-list span,#tape-list small{grid-column:1/-1;color:#d8e4fa;font-size:12px;font-weight:500}
+#tape-list b{font-size:clamp(16px,1.5vw,20px);line-height:1.45;letter-spacing:-.4px}
+#tape-list em{font-size:12px;font-weight:600;font-style:normal}
+#tape-list .rise{color:#65e4bd}#tape-list .fall{color:#ff9e9e}
+#tape-list small{color:#b4c6e0;font-size:11px}
+#tape-list svg{width:22%;height:19px;position:absolute;right:8%;bottom:2px;filter:brightness(1.55)}
+.ds-links{background:var(--bg);border-bottom:1px solid var(--line)}
+.ds-links .wrap{max-width:1240px;gap:26px;font-size:13px;font-weight:640;min-height:44px}
+.ds-links a{text-decoration:none;color:var(--blue)}
+.ds-links a:hover{text-decoration:underline}
+.ds-links span{color:var(--muted);margin-left:auto;font-size:11.5px;font-weight:450}
+@media(max-width:1040px){
+ .site-header .nav{gap:12px;font-size:13px}
+ .ds-strip .wrap{grid-template-columns:130px 1fr;gap:10px}
+ #tape-list a{gap:2px 6px;padding-left:12px}
+ #tape-list svg{width:18%;right:5%;height:13px}#tape-list em{font-size:11px}
+}
+@media(max-width:900px){.site-header .nav{font-size:16px}.ds-links span{display:none}.ds-links .wrap{justify-content:space-between}.ds-strip .wrap{grid-template-columns:1fr}.ds-select{flex-direction:row;align-items:center;justify-content:space-between}#tape-list a:first-child{padding-left:0;border:0}}
+@media(max-width:720px){
+ #tape-list{grid-template-columns:1fr 1fr;row-gap:12px}
+ #tape-list a:nth-child(odd){padding-left:0;border-left:0}
+ .ds-links .wrap{font-size:12px;gap:6px}
+ #tape-list svg{width:24%;right:8%}
+}
+@media(max-width:440px){.ds-strip .wrap{padding-inline:15px}.ds-links .wrap{padding-inline:12px;font-size:11.5px}.site-header .brand-name{font-size:18px}#tape-list svg{width:20%;right:6%}#tape-list span{font-size:11.5px}}
+@media(max-width:360px){#tape-list svg{display:none}.ds-links .wrap{display:grid;grid-template-columns:1fr 1fr;padding-block:8px;text-align:center}.ds-links a{justify-content:center}.ds-state{font-size:10px}}
+
+@media(min-width:901px){.site-header .nav{gap:clamp(10px,1.32vw,18px);font-size:14px;white-space:nowrap}.site-header .nav .market-link{font-weight:700;color:var(--blue)}}
+@media(min-width:901px) and (max-width:1030px){.site-header .nav{font-size:13px;gap:10px}.site-header .btn-sm{font-size:13px;padding:7px 10px}.site-header .brand-name{font-size:18px}}
+.digest .sa-link{color:var(--blue)}

@@ -224,3 +224,7 @@ section.tint { background: var(--surface); }
   .ticker li { font-size: 0.82rem; gap: 6px; }
 }
 .ticker .wrap { max-width: 1240px; }
+
+@media(min-width:901px){.site-header .nav{gap:clamp(10px,1.32vw,18px);font-size:14px;white-space:nowrap}.site-header .nav .market-link{font-weight:700;color:var(--blue)}}
+@media(min-width:901px) and (max-width:1030px){.site-header .nav{font-size:13px;gap:10px}.site-header .btn-sm{font-size:13px;padding:7px 10px}.site-header .brand-name{font-size:18px}}
+@media(max-width:380px){body .ask-band a.btn{max-width:100%;white-space:normal;overflow-wrap:anywhere;padding-inline:10px;font-size:14px}.site-footer a{overflow-wrap:anywhere}}
