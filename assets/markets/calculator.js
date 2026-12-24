@@ -113,5 +113,8 @@
  };
  const valid=(k,d)=>currencies.includes(params.get(k))?params.get(k):d;
  setup(mode,valid('from','usd'),valid('to','toman'));
- MarketData.start(refresh);
+ MarketData.start(()=>{
+  document.dispatchEvent(new Event('market-data'));
+  refresh();
+ });
 })();

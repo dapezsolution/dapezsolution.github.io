@@ -120,5 +120,8 @@
   link.click();setTimeout(()=>URL.revokeObjectURL(link.href),10000);
  };
  new ResizeObserver(plot).observe($('archive-plot'));
- MarketData.start(render);
+ MarketData.start(()=>{
+  document.dispatchEvent(new Event('market-data'));
+  render();
+ });
 })();

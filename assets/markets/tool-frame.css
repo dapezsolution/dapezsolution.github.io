@@ -1,0 +1,34 @@
+.tool .dashboard .banner-inner{height:auto;padding-block:32px 18px}
+.tool .banner-inner h1,.tool .dek{max-width:none}
+.tool .dek,.tool .story p,.tool .calc-field,.tool .topics button,.tool .mode-switch button{color:var(--ink)}
+.tool .workspace{margin-top:0}
+.tool .ds-links [aria-current]{box-shadow:inset 0 -2px var(--gold)}
+.tool .kicker b{color:var(--gold)}
+.tool .status{display:inline-flex;margin-top:5px}
+.tool .status #refresh{width:auto;gap:6px;color:var(--blue)}
+.tool #refresh:after{content:attr(aria-label)}
+.tool .workspace p{max-width:none}
+@media(prefers-color-scheme:dark){
+ .tool :is(.mode-switch,.field-body,.pmi,.highlights,.archive-rows th,#empty,.pager button,.filters input,.filters select,option){
+  background:var(--bg);color:var(--ink);border-color:var(--line)
+ }
+ .tool :is(.topics,.mode-switch) button[aria-pressed=true],.tool .topics button:hover,.tool #swap,.tool .rate:hover,.tool .archive button:enabled:hover,.tool .archive-rows tr:hover{
+  background:#25365b;color:var(--ink);box-shadow:none
+ }
+ .tool .calculation{background:#1b3159;color:var(--ink)}
+ .tool #result,.tool .highlights b{color:var(--ink)}
+ .tool .pmi-body i{background:#2a3450}
+ .tool .pmi-body b{background:var(--blue)}
+ .tool .archive-rows :is(th,td),.tool .rate,.tool #swap{border-color:var(--line)}
+ .tool .higher{color:#52e1b6}
+ .tool .lower,.tool #validation{color:#ff8998}
+ .tool #archive-plot [stroke-dasharray]{stroke:var(--line)}
+ .tool #archive-plot [stroke="#245ccc"]{stroke:var(--blue)}
+ .tool #archive-plot circle{fill:var(--blue)}
+}
+.tool .stories .story.wide{grid-column:1/-1}
+.tool .story.wide p{max-width:80ch}
+@media(prefers-color-scheme:dark){
+ .tool .filters #clear{background:var(--bg);color:var(--ink);border-color:var(--line)}
+}
+.tool .stories:not(:has([hidden])) .story:last-child:not(.wide,.lead){grid-column:auto}
