@@ -263,3 +263,10 @@ body:has(dialog[open]),body:has(.enlarged){overflow:hidden}
  #summary.long dd{font-size:10px}
  .banner:before{background-position:57% top}
 }
+
+.markets header,.markets header nav{background:#0b2148;color:#fff;--blue:#fff;--gold:#ffcf78}
+.markets header .brand b{color:white}
+.markets header nav [aria-current],.markets header nav a:hover,.markets header .language:hover{color:var(--gold)}
+.markets header nav [aria-current]:after{background:var(--gold)}
+.markets header .subscribe{background:#214b96;box-shadow:inset 0 0 0 1px #809dc9}
+.markets header .subscribe:hover{background:#3060ad}
