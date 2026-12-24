@@ -89,14 +89,18 @@ function clocks(){
   el.textContent=date.toLocaleTimeString('en-GB',{timeZone:el.dataset.zone,hour:'2-digit',minute:'2-digit'});
  }
 }
-async function get(file){
+// Pages serves the bundled snapshot. Only the separate market-data branch changes intraday.
+const feedURL=new URL('https://raw.githubusercontent.com/dapezsolution/dapezsolution.github.io/market-data/assets/markets/');
+const hosted=['dapezsolutions.com','www.dapezsolutions.com','dapezsolution.github.io'].includes(location.hostname);
+let historyDay='';
+async function get(file,base){
  const controller=new AbortController();
- const timeout=setTimeout(()=>controller.abort(),15000);
- let res;
- try{ res=await fetch(new URL(file,folder),{cache:'no-store',signal:controller.signal}); }
- finally{ clearTimeout(timeout); }
- if(!res.ok)throw new Error('Feed unavailable');
- return res.json();
+ const timeout=setTimeout(()=>controller.abort(),base===folder?12000:5500);
+ try{
+  const res=await fetch(new URL(file,base),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
+  if(!res.ok)throw new Error('Feed unavailable');
+  return await res.json();
+ }finally{clearTimeout(timeout)}
 }
 function status(ok){
  const checked=Date.parse(data?.checked);
@@ -108,26 +112,42 @@ function status(ok){
  $('error').hidden=fresh;
  if(!fresh)$('error').textContent=!data?t('Prices are unavailable. Tap refresh to retry.','Quotazioni non disponibili. Tocca Aggiorna per riprovare.'):t('Showing saved quotes. Last successful check on ','Dati salvati. Ultimo controllo riuscito il ')+dateFmt(data.checked,true)+' · '+new Date(checked).toISOString().slice(11,16)+' UTC.';
 }
+async function readSnapshot(base){
+ const next=await get('quotes.json',base);
+ const checked=Date.parse(next.checked);
+ if(!next.items||!Number.isFinite(checked)||checked>Date.now()+600000||!Array.isArray(next.ted)||next.ted.length<2)throw new Error('Incomplete feed');
+ if(data&&checked<Date.parse(data.checked))throw new Error('Older snapshot');
+ const stamp=base.href+(next.history_checked||next.checked.slice(0,10));
+ const daily=stamp===historyDay?history:await get('history.json',base);
+ const validRows=rows=>Array.isArray(rows)&&rows.length>=2&&rows.every(([d,v],i)=>
+  /^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(timeOf(d))&&Number.isFinite(v)&&v>0&&(!i||d>rows[i-1][0]));
+ if(!validRows(next.ted))throw new Error('Invalid index');
+ for(const k of Object.keys(names)){
+  if(k!=='ted'&&!validRows(daily[k]))throw new Error('Invalid series');
+  const item=next.items[k];
+  if(item&&(!Number.isFinite(Date.parse(item.time))||!Number.isFinite(item.value)||item.value<=0))throw new Error('Invalid quote');
+ }
+ if(daily.ted&&validRows(daily.ted)){
+  const combined=new Map([...daily.ted,...next.ted]);
+  next.ted=[...combined].sort(([a],[b])=>a.localeCompare(b));
+ }
+ data=next;
+ history=daily;
+ historyDay=stamp;
+}
 async function loadData(){
  if(fetching)return;
  fetching=true;
  if($('refresh'))$('refresh').disabled=true;
  try{
-  const [next,daily]=await Promise.all([get('quotes.json'),history.usd?history:get('history.json')]);
-  if(!next.items||!Number.isFinite(Date.parse(next.checked))||next.ted.length<2)throw new Error('Incomplete feed');
-  for(const k of Object.keys(names)){
-   const records=k==='ted'?next.ted:daily[k];
-   if(!Array.isArray(records)||records.length<2||records.some(([d,v])=>!Number.isFinite(timeOf(d))||!Number.isFinite(v)||v<=0))throw new Error('Invalid series');
-   const item=next.items[k];
-   if(item&&(!Number.isFinite(Date.parse(item.time))||!Number.isFinite(item.value)||item.value<=0))throw new Error('Invalid quote');
+  try{
+   await readSnapshot(hosted?feedURL:folder);
+   status(!data.cached);
+  }catch(err){
+   if(!hosted||data)throw err;
+   await readSnapshot(folder);
+   status(false);
   }
-  if(daily.ted){
-   const combined=new Map([...daily.ted,...next.ted]);
-   next.ted=[...combined].sort(([a],[b])=>a.localeCompare(b));
-  }
-  data=next;
-  history=daily;
-  status(!next.cached);
   render();
  }catch(e){
   status(false);

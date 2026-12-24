@@ -180,8 +180,8 @@ function choose(){
 }
 function about(type){
  const fxText=t(
-  'This page checks for a newer market snapshot every minute while visible. Each snapshot contains reference prices from TGJU. The check time is in UTC. Each market shows its own latest quote in Tehran time. Quotes may be delayed, including when a market is closed. Currency pairs show ask prices.',
-  'La pagina visibile verifica ogni minuto se sono disponibili nuovi dati di mercato. Le quotazioni di riferimento provengono da TGJU. L’ora del controllo è in UTC. Le singole quotazioni riportano l’ora di Teheran. I dati possono subire ritardi, anche a mercati chiusi. Per il forex mostriamo i prezzi lettera.');
+  'This page checks for a newer market snapshot every minute while visible. We request new reference prices from TGJU about every 15 minutes. The check time is in UTC. Each market shows its own latest quote in Tehran time. Quotes may be delayed, including when a market is closed. Currency pairs show ask prices.',
+  'La pagina visibile verifica ogni minuto se sono disponibili nuovi dati di mercato. Richiediamo nuove quotazioni di riferimento a TGJU ogni 15 minuti circa. L’ora del controllo è in UTC. Le singole quotazioni riportano l’ora di Teheran. I dati possono subire ritardi, anche a mercati chiusi. Per il forex mostriamo i prezzi lettera.');
  const daily=t(
   'Cards and tables compare the latest quote with the previous available day. Mini charts cover up to 22 observations. The main chart compares the first and last values in the selected period. Its high and low use daily observations, not intraday extremes.',
   'Schede e tabelle confrontano l’ultimo dato con il giorno precedente disponibile. I minigrafici mostrano fino a 22 rilevazioni. Il grafico principale confronta il primo e l’ultimo valore del periodo. Minimo e massimo si basano sui valori giornalieri e non sugli estremi intragiornalieri.');
