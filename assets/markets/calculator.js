@@ -27,19 +27,41 @@
   return stats(k).v;
  }
  const rateString=(amount,k)=>renderNumber(amount)+ ' '+symbols[k];
+ const instruments=[
+  [t('Metals','Metalli'),[['xau',t('Gold','Oro')+' · XAU/USD','USD','oz',100],['xag',t('Silver','Argento')+' · XAG/USD','USD','oz',5000]]],
+  [t('Oil','Petrolio'),[['brent','Brent','USD','bbl',1000],['wti','WTI · West Texas Intermediate','USD','bbl',1000]]],
+  [t('US indices','Indici USA'),[['spx','S&P 500','USD'],['ndx','Nasdaq 100','USD'],['dji','Dow Jones 30','USD'],['rut','Russell 2000','USD']]],
+  [t('European indices','Indici europei'),[['sx5e','EURO STOXX 50','EUR'],['dax','DAX 40','EUR'],['cac','CAC 40','EUR'],['ftse','FTSE 100','GBP'],['mib','FTSE MIB','EUR'],['ibex','IBEX 35','EUR'],['smi','SMI','CHF']]],
+  [t('Japanese indices','Indici giapponesi'),[['n225','Nikkei 225','JPY'],['topix','TOPIX','JPY']]]
+ ];
+ const contracts=new Map(instruments.flatMap(([,rows])=>rows.map(([id,label,currency,unit,size])=>[id,{currency,unit,size}])));
  function forexForm(){
   const pairs=MarketData.fx;
   const select=(id,label,options)=>'<label class="calc-field">'+label+'<span class="field-body"><select id="'+id+'">'+options+'</select>'+icons('down')+'</span></label>';
   const options=pairs.map(k=>'<option value="'+k+'">'+k.slice(0,3).toUpperCase()+'/'+k.slice(3).toUpperCase()+'</option>').join('');
   $('entry').innerHTML='<div class="two-fields fx-inputs">'+
-   select('pair',t('Currency pair','Coppia valutaria'),options)+
+   select('pair',t('Instrument','Strumento'),'<optgroup label="Forex">'+options+'</optgroup>'+instruments.map(([group,rows])=>'<optgroup label="'+group+'">'+rows.map(([key,label])=>'<option value="'+key+'">'+label+'</option>').join('')+'</optgroup>').join(''))+
    select('side',t('Position','Posizione'),'<option value="long">'+t('Buy','Acquisto')+'</option><option value="short">'+t('Sell','Vendita')+'</option>')+
    field('opening',t('Entry price','Prezzo di apertura'),'')+
    field('closing',t('Exit price','Prezzo di chiusura'),'')+
    field('lots',t('Standard lots','Lotti standard'),'1')+
-   field('costs',t('Total costs','Costi totali'),'0')+'</div><button id="use-rate" type="button" disabled></button>';
+   field('multiplier','','1')+
+   field('costs',t('Total costs','Costi totali'),'0')+'</div><small id="contract-note" hidden>'+t('Example contract size. Adjust it to match your broker before using the result.','Dimensione del contratto di esempio. Adattala alle specifiche del broker prima di usare il risultato.')+'</small><button id="use-rate"  type="button" disabled></button>';
   $('formula').textContent=t('One standard lot is 100,000 base currency units. Net P/L is the signed price change times units, less costs in the quote currency. One pip is 0.01 for USD/JPY and 0.0001 otherwise. The exit price is hypothetical.','Un lotto standard equivale a 100.000 unità della valuta base. Il risultato netto è la variazione di prezzo, con segno in base alla posizione, moltiplicata per le unità, meno i costi nella valuta quotata. Un pip vale 0,01 per USD/JPY e 0,0001 per le altre coppie. Il prezzo di chiusura è ipotetico.');
+  const fxFormula=$('formula').textContent;
+  function configure(){
+   const spec=contracts.get($('pair').value);
+   const size=$('multiplier');
+   size.closest('label').hidden=!spec;
+   size.value=String(spec?.size||1);
+   $('lots').closest('label').firstChild.textContent=spec?t('Lots / contracts','Lotti / contratti'):t('Standard lots','Lotti standard');
+   if(!spec){$('formula').textContent=fxFormula;return}
+   size.closest('label').firstChild.textContent=spec.unit==='oz'?t('Troy ounces per lot','Once troy per lotto'):spec.unit==='bbl'?t('Barrels per lot','Barili per lotto'):spec.currency+t(' per point per lot',' per punto per lotto');
+   $('formula').textContent=t('Net result = signed price change × lots × contract multiplier − costs. The multiplier is an example. Check your broker’s contract before calculating.','Risultato netto = variazione di prezzo con segno × lotti × moltiplicatore − costi. Il moltiplicatore è un esempio. Verifica le condizioni del contratto con il broker.');
+  }
+  configure();
   $('pair').onchange=()=>{
+   configure();
    $('opening').value=$('closing').value='';
    $('costs').value='0';
    forexOutput();
@@ -50,14 +72,16 @@
   };
  }
  function forexOutput(){
-  const pair=$('pair').value, currency=pair.slice(3).toUpperCase();
+  const pair=$('pair').value, spec=contracts.get(pair), currency=spec?.currency||pair.slice(3).toUpperCase();
   const pip=currency==='JPY'?0.01:0.0001;
-  const quote=MarketData.current?stats(pair).v:null;
+  const supported=!spec||pair==='xau'||pair==='brent';
+  const quote=supported&&MarketData.current?stats(pair).v:null;
   const rate=$('use-rate');
   rate.disabled=!(quote>0);
-  rate.textContent=rate.disabled?t('Quote unavailable','Quotazione non disponibile'):t('Use as entry price','Usa come prezzo di apertura')+' · '+renderNumber(quote,6);
+  $('contract-note').hidden=!spec;
+  rate.textContent=rate.disabled?t('Enter prices manually','Inserisci i prezzi manualmente'):t('Use as entry price','Usa come prezzo di apertura')+' · '+renderNumber(quote,6);
   $('quote-time').textContent=quote?stamps(pair):'';
-  $('open-chart').hidden=false;
+  $('open-chart').hidden=!supported;
   $('open-chart').href='markets.html?symbol='+pair;
   $('result-label').textContent=t('Net profit or loss','Utile o perdita netti')+' · '+currency;
   $('costs').closest('label').firstChild.textContent=t('Total costs','Costi totali')+' ('+currency+')';
@@ -72,12 +96,14 @@
    const start=number('opening'),end=number('closing'),lots=number('lots'),costs=number('costs');
    if(Math.min(start,end,lots)<=0)throw new Error(t('Prices and lots must be positive.','Prezzi e lotti devono essere positivi.'));
    const delta=(end-start)*($('side').value==='long'?1:-1);
-   const units=lots*100000;
+   const multiplier=spec?number('multiplier'):100000;
+   if(!multiplier)throw new Error(t('Enter a positive multiplier.','Inserisci un moltiplicatore positivo.'));
+   const units=lots*multiplier;
    const net=delta*units-costs;
    const answer=renderNumber(Math.abs(net)<1e-8?0:net)+' '+currency;
    $('result').textContent=answer;
    $('result').classList.toggle('compact',answer.length>19);
-   $('equation').textContent=renderNumber(delta/pip)+' pip · '+renderNumber(units*pip,4)+' '+currency+'/pip';
+   $('equation').textContent=spec?renderNumber(delta,6)+' × '+renderNumber(units,6)+' − '+renderNumber(costs,6)+' '+currency:renderNumber(delta/pip)+' pip · '+renderNumber(units*pip,4)+' '+currency+'/pip';
   }catch(err){
    $('validation').textContent=err.message;
    $('validation').hidden=false;
