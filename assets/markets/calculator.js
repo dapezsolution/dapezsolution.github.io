@@ -95,7 +95,11 @@
   rate.textContent=(autoEntry?t('Auto entry','Prezzo automatico'):t('Restore automatic price','Ripristina prezzo automatico'))+' · '+value;
  }
  function showTradingView(){
-  const symbol=tvSymbols[$('pair').value];
+  const key=$('pair').value;
+  const comparison={spx:'FOREXCOM:SPXUSD',ndx:'FOREXCOM:NSXUSD',dji:'FOREXCOM:DJI',
+   rut:'OANDA:US2000USD',sx5e:'OANDA:EU50EUR',ftse:'OANDA:UK100GBP',
+   mib:'ICMARKETS:IT40',n225:'OANDA:JP225USD'}[key];
+  const symbol=comparison||tvSymbols[key];
   const host=$('tv-price');
   host.replaceChildren();
   host.hidden=!symbol;
@@ -120,6 +124,14 @@
   const note=document.createElement('small');
   note.textContent=t('TradingView is for display. Entry uses the latest available TGJU daily reference, which may differ. Check the date.',
    'TradingView è solo per la consultazione. Il prezzo di apertura usa il dato giornaliero TGJU e può differire. Controlla la data.');
+  if(key==='topix'){
+   host.append(link);
+   note.textContent=t('TOPIX opens on TradingView. Entry uses the dated TGJU reference.',
+    'TOPIX si apre su TradingView. Il prezzo di apertura usa il dato giornaliero di TGJU.');
+   host.append(document.createElement('br'),note);
+   return;
+  }
+  if(comparison)note.textContent=t('Broker CFD for comparison only. ','CFD del broker a scopo di confronto. ')+note.textContent;
   container.append(widget,credit);
   host.append(container,note);
   container.append(script);
