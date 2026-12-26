@@ -5,8 +5,9 @@
  const symbols={usd:'USD',eur:'EUR',gbp:'GBP',aed:'AED',toman:'Toman',rial:'IRR'};
  const currencies=Object.keys(symbols);
  const labels={toman:t('Iranian toman','Toman iraniano'),rial:t('Iranian rial','Rial iraniano')};
+ const dedicated=location.pathname.endsWith('/forex-calculator.html');
  const params=new URLSearchParams(location.search);
- let mode=['currency','gold','return','forex'].includes(params.get('mode'))?params.get('mode'):'currency';
+ let mode=dedicated?'forex':['currency','gold','return','forex'].includes(params.get('mode'))?params.get('mode'):'currency';
  const field=(id,label,value,unit='')=>'<label class="calc-field"><span>'+label+'</span><span class="field-body"><input id="'+id+'" value="'+value+'" type="text" inputmode="decimal" maxlength="30" spellcheck="false" autocomplete="off">'+(unit?'<em>'+unit+'</em>':'')+'</span></label>';
  const picker=(id,label,chosen)=>'<label class="calc-field currency-pick"><span>'+label+'</span><span class="field-body"><span id="'+id+'-flag"></span><select id="'+id+'">'+currencies.map(code=>'<option value="'+code+'" '+(chosen===code?'selected':'')+'>'+symbols[code]+' · '+(labels[code]||names[code][1])+'</option>').join('')+'</select>'+icons('down')+'</span></label>';
  function number(id){
@@ -220,6 +221,7 @@
  }
  function output(){
   if(mode==='forex'){
+   if(dedicated)return forexOutput();
    document.querySelector('[data-language]').search='?mode=forex';
    if(location.search!=='?mode=forex')window.history.replaceState(null,'','?mode=forex');
    return forexOutput();
@@ -289,6 +291,7 @@
   output();
  }
  function refresh(){
+  if(dedicated)return output();
   $('presets').innerHTML=[...foreign,'gold'].map(k=>{
    const {v,chg}=stats(k);
    return '<button type="button" class="rate" data-preset="'+k+'">'+mark(k)+'<span>'+names[k][0]+(k==='gold'?' / g':'')+'<small>'+stamps(k)+'</small></span>'+spark(k,false)+'<b>'+format(v/10)+'<small class="'+(chg<0?'loss':'gain')+'">'+percent(chg)+'</small></b></button>';
@@ -298,7 +301,7 @@
  for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{if(b.dataset.mode!==mode)setup(b.dataset.mode)};
  $('entry').addEventListener('input',output);
  $('calc-form').onsubmit=e=>{e.preventDefault();output()};
- $('presets').onclick=e=>{
+ if(!dedicated)$('presets').onclick=e=>{
   const b=e.target.closest('[data-preset]');
   if(!b)return;
   const k=b.dataset.preset;
