@@ -35,6 +35,95 @@
   [t('Japanese indices','Indici giapponesi'),[['n225','Nikkei 225','JPY'],['topix','TOPIX','JPY']]]
  ];
  const contracts=new Map(instruments.flatMap(([,rows])=>rows.map(([id,label,currency,unit,size])=>[id,{currency,unit,size}])));
+ const tvSymbols={
+  xag:'OANDA:XAGUSD',wti:'TVC:USOIL',spx:'SP:SPX',ndx:'NASDAQ:NDX',dji:'DJ:DJI',
+  rut:'TVC:RUT',sx5e:'TVC:SX5E',dax:'XETR:DAX',cac:'EURONEXT:PX1',ftse:'TVC:UKX',
+  mib:'TVC:FTMIB',ibex:'BME:IBC',smi:'SIX:SMI',n225:'TVC:NI225',topix:'TSE:TOPIX'
+ };
+ const quoteFile='calculator-prices.json';
+ const bundled=new URL(quoteFile,document.currentScript.src);
+ const published=new URL(quoteFile,'https://raw.githubusercontent.com/dapezsolution/dapezsolution.github.io/market-data/assets/markets/');
+ const references=new Map();
+ let autoEntry=true,loading=false;
+ function fresh(row){
+  if(!row||!Number.isFinite(row.value)||row.value<=0||!/^\d{4}-\d{2}-\d{2}$/.test(row.date)||!/^[a-z0-9-]+$/.test(row.profile))return false;
+  const age=Date.now()-Date.parse(row.date+'T00:00:00+03:30');
+  return age>=0&&age<5*86400000;
+ }
+ async function loadReferences(){
+  if(loading||mode!=='forex'||document.hidden)return;
+  loading=true;
+  const urls=['dapezsolutions.com','www.dapezsolutions.com','dapezsolution.github.io'].includes(location.hostname)?[bundled,published]:[bundled];
+  try{
+   await Promise.allSettled(urls.map(async url=>{
+    const response=await fetch(url,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(9000)});
+    if(!response.ok)return;
+    const rows=await response.json();
+    for(const key of Object.keys(tvSymbols)){
+     const row=rows[key],old=references.get(key);
+     if(fresh(row)&&(!old||row.date>old.date||(row.date===old.date&&url===published)))references.set(key,row);
+    }
+    if(mode==='forex')forexOutput();
+   }));
+  }finally{
+   loading=false;
+   if(mode==='forex')forexOutput();
+  }
+ }
+ setInterval(loadReferences,60000);
+ document.addEventListener('visibilitychange',loadReferences);
+ function applyReference(pair){
+  const row=references.get(pair),input=$('opening'),source=$('quote-time');
+  const rate=$('use-rate');
+  rate.hidden=false;
+  rate.disabled=!fresh(row);
+  source.replaceChildren();
+  if(rate.disabled){
+   if(autoEntry)input.value='';
+   rate.textContent=loading?t('Checking prices…','Verifica prezzi…'):t('No recent price available','Nessun prezzo recente disponibile');
+   return;
+  }
+  const value=renderNumber(row.value,6);
+  if(autoEntry)input.value=value;
+  const broker={rut:'OANDA US2000',mib:'IC Markets IT40',ftse:'Pepperstone UK100'}[pair];
+  const link=document.createElement('a');
+  link.href='https://www.tgju.org/profile/'+row.profile;
+  link.target='_blank';
+  link.rel='noopener';
+  link.textContent='TGJU · '+(broker?broker+' · ':'')+row.date;
+  source.append(link);
+  rate.textContent=(autoEntry?t('Auto entry','Prezzo automatico'):t('Restore automatic price','Ripristina prezzo automatico'))+' · '+value;
+ }
+ function showTradingView(){
+  const symbol=tvSymbols[$('pair').value];
+  const host=$('tv-price');
+  host.replaceChildren();
+  host.hidden=!symbol;
+  if(!symbol)return;
+  const container=document.createElement('div');
+  container.className='tradingview-widget-container';
+  const widget=document.createElement('div');
+  widget.className='tradingview-widget-container__widget';
+  const credit=document.createElement('div');
+  credit.className='tradingview-widget-copyright';
+  const link=document.createElement('a');
+  link.href='https://www.tradingview.com/symbols/'+symbol.replace(':','-')+'/';
+  link.target='_blank';
+  link.rel='noopener nofollow';
+  link.textContent=symbol+' '+t('on TradingView','su TradingView')+' ↗';
+  credit.append(link);
+  const script=document.createElement('script');
+  script.src='https://s3.tradingview.com/external-embedding/embed-widget-single-quote.js';
+  script.async=true;
+  script.textContent=JSON.stringify({symbol,width:'100%',isTransparent:true,
+   colorTheme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light',locale:it?'it':'en'});
+  const note=document.createElement('small');
+  note.textContent=t('TradingView is for display. Entry uses the latest available TGJU daily reference, which may differ. Check the date.',
+   'TradingView è solo per la consultazione. Il prezzo di apertura usa il dato giornaliero TGJU e può differire. Controlla la data.');
+  container.append(widget,credit);
+  host.append(container,note);
+  container.append(script);
+ }
  function forexForm(){
   const pairs=MarketData.fx;
   const select=(id,label,options)=>'<label class="calc-field">'+label+'<span class="field-body"><select id="'+id+'">'+options+'</select>'+icons('down')+'</span></label>';
@@ -42,6 +131,7 @@
   $('entry').innerHTML='<div class="two-fields fx-inputs">'+
    select('pair',t('Instrument','Strumento'),'<optgroup label="Forex">'+options+'</optgroup>'+instruments.map(([group,rows])=>'<optgroup label="'+group+'">'+rows.map(([key,label])=>'<option value="'+key+'">'+label+'</option>').join('')+'</optgroup>').join(''))+
    select('side',t('Position','Posizione'),'<option value="long">'+t('Buy','Acquisto')+'</option><option value="short">'+t('Sell','Vendita')+'</option>')+
+   '<div id="tv-price" style="grid-column:1/-1;min-width:0" hidden></div>'+
    field('opening',t('Entry price','Prezzo di apertura'),'')+
    field('closing',t('Exit price','Prezzo di chiusura'),'')+
    field('lots',t('Standard lots','Lotti standard'),'1')+
@@ -50,6 +140,8 @@
   $('formula').textContent=t('One standard lot is 100,000 base currency units. Net P/L is the signed price change times units, less costs in the quote currency. One pip is 0.01 for USD/JPY and 0.0001 otherwise. The exit price is hypothetical.','Un lotto standard equivale a 100.000 unità della valuta base. Il risultato netto è la variazione di prezzo, con segno in base alla posizione, moltiplicata per le unità, meno i costi nella valuta quotata. Un pip vale 0,01 per USD/JPY e 0,0001 per le altre coppie. Il prezzo di chiusura è ipotetico.');
   const fxFormula=$('formula').textContent;
   function configure(){
+   autoEntry=true;
+   showTradingView();
    const spec=contracts.get($('pair').value);
    const size=$('multiplier');
    size.closest('label').hidden=!spec;
@@ -66,7 +158,10 @@
    $('costs').value='0';
    forexOutput();
   };
+  $('opening').oninput=()=>{autoEntry=false};
+  loadReferences();
   $('use-rate').onclick=()=>{
+   if(tvSymbols[$('pair').value]){autoEntry=true;forexOutput();return}
    $('opening').value=renderNumber(stats($('pair').value).v,6);
    forexOutput();
   };
@@ -77,10 +172,12 @@
   const supported=!spec||pair==='xau'||pair==='brent';
   const quote=supported&&MarketData.current?stats(pair).v:null;
   const rate=$('use-rate');
+  rate.hidden=!supported;
   rate.disabled=!(quote>0);
   $('contract-note').hidden=!spec;
   rate.textContent=rate.disabled?t('Enter prices manually','Inserisci i prezzi manualmente'):t('Use as entry price','Usa come prezzo di apertura')+' · '+renderNumber(quote,6);
   $('quote-time').textContent=quote?stamps(pair):'';
+  if(!supported)applyReference(pair);
   $('open-chart').hidden=!supported;
   $('open-chart').href='markets.html?symbol='+pair;
   $('result-label').textContent=t('Net profit or loss','Utile o perdita netti')+' · '+currency;
