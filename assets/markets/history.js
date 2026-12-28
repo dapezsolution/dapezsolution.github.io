@@ -85,7 +85,9 @@
   $('length').textContent=visible.length+' '+t('observations','rilevazioni');
   $('price-label').textContent=heading();
   $('provenance').href=monthly?'https://hamedsaghafi.com/fa/iran-inflation-rate/':src(symbol);
-  $('provenance').innerHTML=(monthly||symbol==='ted'?'Hamed Saghafi':'TGJU')+' '+icons('out');
+  if(symbol==='ted'&&MarketData.tedInfo){
+   $('provenance').textContent=MarketData.tedInfo().note+' ↗';
+  }else $('provenance').innerHTML=(monthly||symbol==='ted'?'Hamed Saghafi':'TGJU')+' '+icons('out');
   $('explore').hidden=!!monthly;
   $('explore').href='markets.html?symbol='+symbol+'&unit='+unit+'&days=365';
   $('empty').hidden=visible.length>0;
