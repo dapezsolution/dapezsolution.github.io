@@ -19,7 +19,8 @@
    const iran=group==='iran',digits=iran?0:['xau','usdjpy'].includes(k)?2:4;
    const price=format(iran&&k!=='ted'?v/10:v,digits);
    const name=titles[k]+(k==='gold'?' · Toman':'');
-   return '<a href="'+market+'?symbol='+k+'" title="'+name+' · '+stamps(k)+' '+t('Tehran','Teheran')+'"><span>'+name+'</span><b>'+price+'</b><em class="'+(chg>0?'rise':chg<0?'fall':'')+'">'+percent(chg)+'</em><small>'+stamps(k)+'</small>'+spark(k,false)+'</a>';
+   const title=k==='ted'&&MarketData.tedInfo?MarketData.tedInfo().note:stamps(k)+' '+t('Tehran','Teheran');
+   return '<a href="'+market+'?symbol='+k+'" title="'+name+' · '+title+'"><span>'+name+'</span><b>'+price+'</b><em class="'+(chg>0?'rise':chg<0?'fall':'')+'">'+percent(chg)+'</em><small>'+stamps(k)+'</small>'+spark(k,false)+'</a>';
   }).join('');
   if(active!==-1)list.children[active].focus({preventScroll:true});
  }
