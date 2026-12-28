@@ -13,8 +13,6 @@ DIRECTORY = Path(__file__).resolve().parents[1] / 'assets' / 'markets'
 TEHRAN = ZoneInfo('Asia/Tehran')
 PROFILE = 'https://www.tgju.org/profile/'
 TICK = 'https://call1.tgju.org/ajax.json'
-TEPIX = 'https://hamedsaghafi.com/fa/tse-index/'
-TEPIX_DAILY = 'https://hamedsaghafi.com/api/tse/index?keys=tepix&days=365'
 SERIES = {
     'usd': 'price_dollar_rl', 'eur': 'price_eur', 'gold': 'geram18',
     'gbp': 'price_gbp', 'aed': 'price_aed', 'coin': 'sekee',
@@ -62,28 +60,47 @@ def daily(text):
     byday = {datetime.fromtimestamp(t/1000, TEHRAN).date().isoformat():number(v) for t,v in series}
     return sorted(byday.items())
 
-def persian_day(text):
-    months='فروردین اردیبهشت خرداد تیر مرداد شهریور مهر آبان آذر دی بهمن اسفند'.split()
-    d,month,year=text.split()[-3:]
-    # Nowruz dates for the years covered by the daily market feed
-    start={1404:date(2025,3,21),1405:date(2026,3,21),1406:date(2027,3,21),1407:date(2028,3,20)}[int(year)]
-    m=months.index(month)
-    return (start+timedelta(days=30*m+min(m,6)+int(d)-1)).isoformat()
+def report_close(root, today):
+    """Accept only matching, dated TEDPIX closes in our log and closing report."""
+    log=(root/'daily.html').read_text(encoding='utf-8')
+    pattern=r'<tr>\s*<td>\s*<a href="reports/tse-(\d{4}-\d\d-\d\d)\.html">[^<]+</a>[^<]*<br>\s*<small>[^<]+</small></td>\s*<td class="num">([\d,]+(?:\.\d+)?)</td>'
+    rows=re.findall(pattern,log)
+    if not rows:
+        raise ValueError('No dated closing report')
+    day=max(d for d,_ in rows)
+    if date.fromisoformat(day)>today or sum(d==day for d,_ in rows)!=1:
+        raise ValueError('Invalid or duplicate trading date')
+    raw=dict(rows)[day]
+    report=(root/'reports'/f'tse-{day}.html').read_text(encoding='utf-8')
+    cells=re.findall(r'<tr>\s*<th scope="row">TEDPIX</th>\s*<td>([^<]+)</td>',report)
+    if (f'Market close · <time datetime="{day}">' not in report
+            or '<th scope="col">Close</th>' not in report or cells!=[raw]
+            or not re.fullmatch(r'[1-9]\d{0,2}(?:,\d{3}){2,3}(?:\.\d{1,2})?',raw)):
+        raise ValueError('Unconfirmed TEDPIX close')
+    return day,number(raw)
 
-def tehran_index(text):
-    table = text.split('gp-table--history">',1)[1].split('</table>')[0]
-    dates={}
-    for row in re.findall(r'<tr[^>]*>(.*?)</tr>',table,re.S):
-        label=re.search(r'<th scope="row">(.*?)</th>',row)
-        nums=re.findall(r'<span class="tnum">([\d٬,]+)</span>',row)
-        if label and len(nums)>=2:
-            day=persian_day(label[1])
-            # 1 Dey was a market closure. The source repeats the prior close.
-            if day != '2026-12-22':
-                dates[day]=number(nums[0])
-    if len(dates)<4:
-        raise ValueError('TEDPIX data unavailable')
-    return sorted(dates.items())
+def update_index(previous, root, now):
+    saved=dict(previous.get('ted',[]))
+    meta=dict(previous.get('ted_meta') or {})
+    try:
+        day,value=report_close(root,now.astimezone(TEHRAN).date())
+        if saved and day<=max(saved):
+            if day!=max(saved) or value!=saved[day]:
+                raise ValueError('Older or conflicting close')
+        else:
+            saved[day]=value
+        meta={'session':day,'source':'dapez','read':now.isoformat(timespec='seconds')}
+        # Link the editorial comparison without syndicating third-party tables.
+        report=(root/'reports'/f'tse-{day}.html').read_text(encoding='utf-8')
+        links=set(re.findall(r'href="https://www\.bourse24\.ir/news/(\d{5,9})(?:/[^"]*)?"',report))
+        if len(links)==1:
+            meta['comparison']=links.pop()
+    except (OSError, ValueError, LookupError, TypeError) as exc:
+        if not saved:
+            raise
+        print(f'TEDPIX: keeping previous close ({exc})')
+        meta['stale']=True
+    return sorted(saved.items()),meta
 
 def write_json(path, obj):
     tmp=path.with_suffix('.tmp')
@@ -122,26 +139,22 @@ if __name__=='__main__':
                 return k,archive[k]
         with ThreadPoolExecutor(max_workers=3) as pool:
             series=dict(pool.map(one,SERIES))
-        index=dict(archive.get('ted',[]))
-        try:
-            rows=json.loads(read(TEPIX_DAILY,'tse-hist'))['series']['tepix']
-            index.update({date.fromisoformat(d).isoformat(): round(number(v))
-                          for d,v in rows if d!='2026-12-22'})
-        except (OSError, LookupError, TypeError, ValueError) as e:
-            print(f'TEDPIX history: {e}')
-        if index:
-            series['ted']=sorted(index.items())
+        if 'ted' in archive:
+            series['ted']=archive['ted']  # Preserve the historical series verbatim.
         write_json(old_file,series)
         print('Last dates:',{k:rows[-1][0] for k,rows in series.items()})
-    tse=dict(previous.get('ted',[]))
+    root=opt.samples or Path(__file__).resolve().parents[1]
+    tse,meta=update_index(previous,root,datetime.now(timezone.utc))
     try:
-        tse.update(tehran_index(read(TEPIX,'ted')))
-    except (OSError, ValueError, LookupError, TypeError) as e:
-        if not tse:
-            raise
-        print(f'TEDPIX: keeping previous closes ({e})')
-    tse=sorted(tse.items())
-    payload=quotes(read(TICK,'q'))
+        payload=quotes(read(TICK,'q'))
+    except (OSError,ValueError,LookupError,TypeError):
+        # A delayed currency feed must not prevent a verified index close.
+        if previous.get('items') and not opt.samples:
+            previous.update(ted=tse,ted_meta=meta)
+            write_json(path,previous)
+            print('::warning::Currency feed unavailable. Preserved its prior check time.')
+            raise SystemExit(0)
+        raise
     if not opt.samples:
         for key,tick in previous.get('items',{}).items():
             if key not in payload['items'] or payload['items'][key]['time'] < tick['time']:
@@ -153,6 +166,7 @@ if __name__=='__main__':
         payload['checked']=parsedate_to_datetime(dt).isoformat()
     if opt.daily_if_needed:
         payload['history_checked']=today
+    payload['ted_meta']=meta
     payload['ted']=tse
     print('Quotes:',len(payload['items']),'TEDPIX:',tse[-1],'checked:',payload['checked'])
     write_json(DIRECTORY/'quotes.json',payload)
