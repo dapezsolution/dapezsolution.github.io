@@ -53,8 +53,39 @@ const format=(n,digits=0)=>n.toLocaleString(locale,{minimumFractionDigits:digits
 const percent=n=>(n>0?'+':n<0?'−':'')+format(Math.abs(n),2)+'%';
 const change=(a,b)=>100*(b/a-1);
 const delta=n=>'<span class="change '+(n<0?'down':n>0?'up':'')+'">'+(n?icons('out'):'')+percent(n)+'</span>';
-const src=k=>k==='ted'?indexSource:profile+names[k][3];
+// Only the current close is attributed to the dated report. Older data stays intact.
+let indexOffline=false;
+function tedInfo(){
+ const session=data.ted.at(-1)[0], meta=data.ted_meta;
+ const read=Date.parse(meta?.read);
+ const report=meta?.session===session && meta.source==='dapez' && Number.isFinite(read);
+ const now=Date.now(), localNow=new Date(now+3.5*3600000);
+ const cutoff=new Date(localNow);
+ if(cutoff.getUTCHours()<17)cutoff.setUTCDate(cutoff.getUTCDate()-1);
+ while([4,5].includes(cutoff.getUTCDay()))cutoff.setUTCDate(cutoff.getUTCDate()-1);
+ const stale=indexOffline||!report||meta.stale||session<cutoff.toISOString().slice(0,10)||Math.abs(now-read)>2*3600000;
+ const name=report?'DapezSolution':'Hamed Saghafi';
+ const url=report?'/reports/tse-'+session+(it?'-it':'')+'.html':indexSource;
+ const checked=report?t('Read ','Lettura ')+dateFmt(meta.read,true)+' '+new Date(read).toISOString().slice(11,16)+' UTC':'';
+ const note=[t('Close ','Chiusura ')+dateFmt(session,true),name,checked,stale?t('Saved close · check for updates','Chiusura salvata · verificare aggiornamenti'):''].filter(Boolean).join(' · ');
+ const id=session==='2026-12-28'?'375546':meta?.comparison;
+ const compare=report&&/^\d{5,9}$/.test(id)?'https://www.bourse24.ir/news/'+id:'';
+ return {name,url,note,stale,compare};
+}
+function indexCredit(){
+ const el=document.querySelector('.ds-links .wrap > span:last-child');
+ if(!el||!data||!el.textContent.includes('TGJU'))return;
+ const info=tedInfo();
+ const a=document.createElement('a');
+ a.href=info.url;
+ a.textContent='TEDPIX · '+info.name;
+ a.style.display='inline';
+ a.title=info.note;
+ el.replaceChildren('TGJU · ',a,' · '+t('Tehran time','Ora di Teheran'));
+}
+const src=k=>k==='ted'?(data?tedInfo().url:indexSource):profile+names[k][3];
 const stamps=k=>{
+ if(k==='ted')return (tedInfo().stale?'⚠ ':'')+dateFmt(data.ted.at(-1)[0]);
  const ts=data.items[k]?.time;
  if(!ts||ts.includes('T00:00:00'))return dateFmt(series(k).at(-1)[0]);
  return ts.slice(0,10)<history[k].at(-1)[0]?dateFmt(history[k].at(-1)[0]):dateFmt(ts)+' · '+ts.slice(11,16);
@@ -131,6 +162,11 @@ async function readSnapshot(base){
   const combined=new Map([...daily.ted,...next.ted]);
   next.ted=[...combined].sort(([a],[b])=>a.localeCompare(b));
  }
+ if(data&&(next.ted.at(-1)[0]<data.ted.at(-1)[0]||(next.ted.at(-1)[0]===data.ted.at(-1)[0]&&data.ted_meta?.read&&!(Date.parse(next.ted_meta?.read)>=Date.parse(data.ted_meta.read))))){
+  next.ted=data.ted;
+  next.ted_meta={...data.ted_meta,stale:true};
+ }
+ indexOffline=base===folder&&hosted;
  data=next;
  history=daily;
  historyDay=stamp;
@@ -148,9 +184,15 @@ async function loadData(){
    await readSnapshot(folder);
    status(false);
   }
+  indexCredit();
   render();
  }catch(e){
   status(false);
+  if(data&&!indexOffline){
+   indexOffline=true;
+   indexCredit();
+   render();
+  }
   console.warn('Market dashboard',e.message);
  }finally{
   fetching=false;
@@ -165,5 +207,5 @@ setInterval(clocks,10000);
 setInterval(()=>{if(!document.hidden)loadData()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){clocks();loadData()}});
 }
-return {it,t,locale,$,icons,profile,indexSource,flag,mark,majors,fx,groups,local,names,day,timeOf,dateFmt,format,percent,change,delta,src,stamps,series,stats,path,spark,lineData,loadData,start,get current(){return data}};
+return {tedInfo,it,t,locale,$,icons,profile,indexSource,flag,mark,majors,fx,groups,local,names,day,timeOf,dateFmt,format,percent,change,delta,src,stamps,series,stats,path,spark,lineData,loadData,start,get current(){return data}};
 })();
