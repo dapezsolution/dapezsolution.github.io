@@ -311,7 +311,7 @@ def us_series(kind):
     if not result: raise ValueError(kind)
     return result
 
-def refresh(old):
+def refresh(old, supplement=False):
     tasks={'iran':iran,'ecb':ecb,'eurostat':eu,'fomc':fomc,'eia':eia,'boj':boj,
            'japan':boj_releases,'uk':boe,'bea':bea}
     for m in calendar_months():
@@ -321,9 +321,27 @@ def refresh(old):
     tasks['archive']=lambda: history_iran(known)
     numbers={'pce':pce_values,'balance':balance_values,'oil':oil_values,'inflation':inflation,'models':models}
     last=old.get('seriesChecked')
-    if not last or (NOW-datetime.fromisoformat(last)).total_seconds()>=6*3600:
+    # BLS calendar pages and the EIA weekly series may be unavailable on
+    # hosted runners. Keep distinct successful check times for these sources.
+    checks=old.get('sourceChecked',{}).copy()
+    def recent(key, hours):
+        return key in checks and NOW-datetime.fromisoformat(checks[key]) < timedelta(hours=hours)
+    special={k for k in tasks if k.startswith('bls') or k=='eia'}
+    if supplement:
+        tasks={k:tasks[k] for k in sorted(special)}
+        numbers={'oil':oil_values}
+    else:
+        for k in special:
+            if recent(k,26): tasks.pop(k)
+        # An oil release is due only once per week. Refresh immediately after
+        # the scheduled release even if today's earlier check succeeded.
+        due=any(r['kind']=='oil' and r['at']<=NOW.isoformat()
+                and r['at']>checks.get('oil','') and 'actual' not in r for r in old.get('events',[]))
+        if recent('oil',26) and not due: numbers.pop('oil')
+    if supplement or not last or (NOW-datetime.fromisoformat(last)).total_seconds()>=6*3600:
         numbers.update({k:lambda k=k:us_series(k) for k in SERIES})
-    errors=[]
+    errors=[name for name in old.get('errors',[]) if name not in tasks and name not in numbers
+            and (supplement or name in SERIES)]
     rows={}
     for r in old.get('events',[]):
         if START.isoformat()<=r['at'][:10]<=END.isoformat():
@@ -339,9 +357,11 @@ def refresh(old):
                 if k in numbers:
                     if k=='balance': batch={**values.get(k,{}),**batch}
                     values[k]=batch
+                    checks[k]=NOW.isoformat()
                     continue
                 if not batch and k not in ('iran','archive'): raise ValueError('no dates')
                 success.add(k)
+                checks[k]=NOW.isoformat()
                 # Replace upcoming schedules only after a successful read. RSS and BoJ
                 # are rolling windows. Preserve published releases when they disappear.
                 if k not in ('iran','archive'):
@@ -357,8 +377,12 @@ def refresh(old):
             except Exception as e:
                 print(k,str(e),file=sys.stderr)
                 errors.append(k)
-    if 'jobs' in numbers: last=NOW.isoformat()
-    if len(success)<4 or not rows: raise RuntimeError('insufficient sources; retaining previous file')
+    if 'jobs' in numbers:
+        last=NOW.isoformat()
+    if (not supplement and len(success)<4) or not rows:
+        raise RuntimeError('insufficient sources; retaining previous file')
+    if supplement and not any(checks.get(k)==NOW.isoformat() for k in (*tasks,*numbers)):
+        raise RuntimeError('Supplement unavailable; retaining previous file')
     events=sorted(rows.values(),key=lambda r:(r['at'],r['kind']))
     prior={}
     for r in events:
@@ -387,18 +411,30 @@ def refresh(old):
                     r['valueUrl']=OIL if kind=='oil' else PCE if kind=='pce' else 'https://data.bls.gov/timeseries/'+SERIES[kind]
         if kind in ('cpi','pce') and datetime.fromisoformat(r['at'])>NOW:
             r.update(values.get('models',{}).get(kind+period,{}))
-    return dict(checked=NOW.isoformat(),seriesChecked=last,values=values,events=events,errors=errors)
+    return dict(checked=old['checked'] if supplement else NOW.isoformat(),seriesChecked=last,
+                sourceChecked=checks,values=values,events=events,errors=errors)
 
 if __name__=='__main__':
     args=argparse.ArgumentParser()
     args.add_argument('output',type=Path,nargs='?',default=BASE/'events.json')
     args.add_argument('--manual',action='store_true')
+    args.add_argument('--supplement',action='store_true',
+                      help='Refresh BLS and EIA observations in an existing calendar-data checkout')
     opts=args.parse_args()
     settings=json.loads((BASE/'settings.json').read_text())
     if not opts.manual and not (settings['enabled'] and settings['automatic']): sys.exit()
     path=opts.output
     seed=path if path.exists() else BASE/'events.json'
-    result=refresh(json.loads(seed.read_text()) if seed.exists() else {})
+    if opts.supplement and (not path.exists() or path.resolve()==BASE/'events.json'):
+        raise ValueError('Expected a separate existing calendar feed')
+    old=json.loads(seed.read_text()) if seed.exists() else {}
+    result=refresh(old,opts.supplement)
+    if opts.supplement:
+        before={(r['kind'],r['at']) for r in old['events'] if r['at'][:10]>=START.isoformat()}
+        after={(r['kind'],r['at']) for r in result['events']}
+        removed=before-after
+        if any(at[:10]<TODAY.isoformat() for kind,at in removed) or len(removed)>5:
+            raise RuntimeError('Unexpected changes to previous events; check before publishing')
     path.parent.mkdir(parents=True,exist_ok=True)
     tmp=path.with_suffix('.tmp')
     tmp.write_text(json.dumps(result,separators=(',',':'),ensure_ascii=False)+'\n')
