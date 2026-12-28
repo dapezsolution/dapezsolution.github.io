@@ -171,6 +171,29 @@ async function readSnapshot(base){
  history=daily;
  historyDay=stamp;
 }
+// When the remote feed fails, recover only missing TEDPIX sessions from our
+// same-origin closing log. Never change the shared quotes file or its timestamp.
+async function recoverClose(snapshot){
+ const response=await fetch(new URL('/daily.html',folder),{credentials:'omit',signal:AbortSignal.timeout(6500)});
+ if(!response.ok)return;
+ const html=await response.text();
+ const rows=[...html.matchAll(/<tr>\s*<td>\s*<a href="reports\/tse-(\d{4}-\d\d-\d\d)\.html">[^<]+<\/a>[^<]*<br>\s*<small>[^<]+<\/small><\/td>\s*<td class="num">([1-9]\d{0,2}(?:,\d{3}){2,3}(?:\.\d{1,2})?)<\/td>/g)];
+ const today=new Date(Date.now()+12600000).toISOString().slice(0,10);
+ const last=snapshot.ted.at(-1)[0];
+ const missing=rows.filter(([,d])=>d>last).map(([,d,v])=>[d,Number(v.replaceAll(',',''))]).reverse();
+ if(!missing.length||missing.some(([d,v],i)=>!Number.isFinite(timeOf(d))||new Date(timeOf(d)).toISOString().slice(0,10)!==d||d>today||v<=0||(i&&d<=missing[i-1][0])))return;
+ const [session,value]=missing.at(-1);
+ const report=await fetch('/reports/tse-'+session+'.html',{credentials:'omit',signal:AbortSignal.timeout(6500)});
+ if(!report.ok)return;
+ const text=await report.text();
+ const matches=[...text.matchAll(/<tr>\s*<th scope="row">TEDPIX<\/th>\s*<td>([\d,.]+)<\/td>/g)];
+ if(!text.includes('Market close · <time datetime="'+session+'">')||!text.includes('<th scope="col">Close</th>')||matches.length!==1||Number(matches[0][1].replaceAll(',',''))!==value)return;
+ if(data!==snapshot||!indexOffline)return;
+ snapshot.ted.push(...missing);
+ snapshot.ted_meta={session,source:'dapez',read:new Date().toISOString(),stale:true};
+ indexCredit();
+ render();
+}
 async function loadData(){
  if(fetching)return;
  fetching=true;
@@ -183,6 +206,7 @@ async function loadData(){
    if(!hosted||data)throw err;
    await readSnapshot(folder);
    status(false);
+   recoverClose(data).catch(()=>{});
   }
   indexCredit();
   render();
