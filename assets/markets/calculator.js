@@ -137,10 +137,52 @@
   host.append(container,note);
   container.append(script);
  }
+ const extraPairs=['nzdusd','eurgbp','eurjpy','gbpjpy','eurchf','audjpy','cadjpy','gbpchf','euraud','eurcad','audnzd','chfjpy','nzdjpy'];
+ const otherPairs=['usdcnh','usdhkd','usdsgd'];
+ const manual=new Set([...extraPairs,...otherPairs]);
+ const pipSize=currency=>currency==='JPY'?0.01:0.0001;
+ function quickOutput(pair,spec,currency){
+  $('quote-time').textContent='';
+  $('contract-note').hidden=$('open-chart').hidden=$('use-rate').hidden=true;
+  $('validation').hidden=true;
+  $('result-label').textContent=t('Profit or loss before costs','Utile o perdita prima dei costi')+' · '+currency;
+  $('result').textContent='—';
+  $('equation').textContent='';
+  const unit=$('step-unit').value;
+  const base=pair.slice(0,3).toUpperCase();
+  $('pip-info').textContent=spec?
+   t('Example settings. Check pip size and contract with your broker.','Valori di esempio. Verifica pip e contratto con il broker.'):
+   '1 '+t('lot','lotto')+' = '+renderNumber(100000)+' '+base+' · 1 pip = '+renderNumber(pipSize(currency),6)+' '+currency;
+  $('formula').textContent=t('Gross result in quote currency = signed move × unit size × lots × contract size. One pipette is one tenth of a pip.','Risultato lordo nella valuta quotata = movimento con segno × dimensione unità × lotti × contratto. Una pipetta è un decimo di pip.');
+  try{
+   const lots=number('lots'),count=number('move'),size=spec?number('multiplier'):100000;
+   const pip=spec?number('pip-size'):pipSize(currency);
+   if(Math.min(lots,size,pip)<=0)throw Error(t('Lots, contract and pip size must be positive.','Lotti, contratto e dimensione del pip devono essere positivi.'));
+   const step=unit==='pip'?pip:pip/10;
+   const value=step*lots*size;
+   const amount=value*count*($('loss').getAttribute('aria-pressed')==='true'?-1:1);
+   if(Math.max(value,Math.abs(amount))>Number.MAX_SAFE_INTEGER)throw Error(t('Value too large.','Valore troppo grande.'));
+   const fmt=n=>n&&Math.abs(n)<1e-8?n.toExponential(3):renderNumber(n||0,8);
+   const answer=fmt(amount)+' '+currency;
+   $('result').textContent=answer;
+   $('result').classList.toggle('compact',answer.length>19);
+   $('equation').textContent='1 '+(unit==='pipette'&&it?'pipetta':unit)+' = '+fmt(step)+' · '+fmt(value)+' '+currency+'/'+(unit==='pipette'&&it?'pipetta':unit);
+  }catch(e){
+   $('validation').textContent=e.message;
+   $('validation').hidden=false;
+  }
+ }
  function forexForm(){
+  if(!$('fx-visibility')){
+   const style=document.createElement('style');
+   style.id='fx-visibility';
+   style.textContent='#calc-form [hidden]{display:none!important}#entry .fx-inputs>*{min-width:0}#entry .fx-inputs select{max-width:100%}#result{overflow-wrap:anywhere}';
+   document.head.append(style);
+  }
   const pairs=MarketData.fx;
   const select=(id,label,options)=>'<label class="calc-field">'+label+'<span class="field-body"><select id="'+id+'">'+options+'</select>'+icons('down')+'</span></label>';
-  const options=pairs.map(k=>'<option value="'+k+'">'+k.slice(0,3).toUpperCase()+'/'+k.slice(3).toUpperCase()+'</option>').join('');
+  const pairOptions=list=>list.map(k=>'<option value="'+k+'">'+k.slice(0,3).toUpperCase()+'/'+k.slice(3).toUpperCase()+(k==='usdcnh'?t(' · Offshore yuan',' · Yuan offshore'):'')+'</option>').join('');
+  const options=pairOptions([...pairs,...extraPairs])+'</optgroup><optgroup label="'+t('Other important pairs','Altre coppie importanti')+'">'+pairOptions(otherPairs);
   $('entry').innerHTML='<div class="two-fields fx-inputs">'+
    select('pair',t('Instrument','Strumento'),'<optgroup label="Forex">'+options+'</optgroup>'+instruments.map(([group,rows])=>'<optgroup label="'+group+'">'+rows.map(([key,label])=>'<option value="'+key+'">'+label+'</option>').join('')+'</optgroup>').join(''))+
    select('side',t('Position','Posizione'),'<option value="long">'+t('Buy','Acquisto')+'</option><option value="short">'+t('Sell','Vendita')+'</option>')+
@@ -150,7 +192,43 @@
    field('lots',t('Standard lots','Lotti standard'),'1')+
    field('multiplier','','1')+
    field('costs',t('Total costs','Costi totali'),'0')+'</div><small id="contract-note" hidden>'+t('Example contract size. Adjust it to match your broker before using the result.','Dimensione del contratto di esempio. Adattala alle specifiche del broker prima di usare il risultato.')+'</small><button id="use-rate"  type="button" disabled></button>';
-  $('formula').textContent=t('One standard lot is 100,000 base currency units. Net P/L is the signed price change times units, less costs in the quote currency. One pip is 0.01 for USD/JPY and 0.0001 otherwise. The exit price is hypothetical.','Un lotto standard equivale a 100.000 unità della valuta base. Il risultato netto è la variazione di prezzo, con segno in base alla posizione, moltiplicata per le unità, meno i costi nella valuta quotata. Un pip vale 0,01 per USD/JPY e 0,0001 per le altre coppie. Il prezzo di chiusura è ipotetico.');
+  $('formula').textContent=t('One standard lot is 100,000 base currency units. Net P/L is the signed price change times units, less costs in the quote currency. One pip is 0.01 for JPY quotes and 0.0001 otherwise. The exit price is hypothetical.','Un lotto standard equivale a 100.000 unità della valuta base. Il risultato netto è la variazione di prezzo, con segno in base alla posizione, moltiplicata per le unità, meno i costi nella valuta quotata. Un pip vale 0,01 per le coppie quotate in JPY e 0,0001 per le altre coppie. Il prezzo di chiusura è ipotetico.');
+  const btn=(id,label)=>'<button type="button" id="'+id+'" style="flex:1;min-width:0;min-height:44px;padding:7px;border:1px solid #7592b0;border-radius:8px;cursor:pointer;font:inherit">'+label+'</button>';
+  const row=items=>'<div style="display:flex;gap:6px;grid-column:1/-1">'+items+'</div>';
+  $('entry').insertAdjacentHTML('afterbegin',row(btn('prices',t('Entry & exit','Apertura e chiusura'))+btn('quick-pip',t('Quick pip calculator','Calcolo rapido pip'))));
+  $('lots').closest('label').insertAdjacentHTML('afterend',
+   field('move',t('Move','Movimento'),'50')+
+   select('step-unit',t('Unit','Unità'),'<option value="pip">Pip</option><option value="pipette">'+t('Pipette','Pipetta')+'</option>')+
+   row([50,100,500].map(n=>btn('move-'+n,n)).join(''))+
+   row(btn('profit',t('Profit +','Utile +'))+btn('loss',t('Loss −','Perdita −')))+
+   '<small style="grid-column:1/-1" id="pip-info"></small>'+
+   field('pip-size',t('Price change per pip','Variazione per pip'),''));
+  function press(id,on){
+   const b=$(id);
+   b.setAttribute('aria-pressed',String(on));
+   b.style.background=on?'#164873':'#f0f5fa';
+   b.style.color=on?'white':'#15334c';
+  }
+  function direction(loss){
+   press('loss',loss);
+   press('profit',!loss);
+  }
+  function switchView(quick){
+   press('prices',!quick);
+   press('quick-pip',quick);
+   for(const id of ['opening','closing','side','costs'])$(id).closest('label').hidden=quick;
+   for(const id of ['move','step-unit'])$(id).closest('label').hidden=!quick;
+   for(const id of ['profit','move-50'])$(id).parentElement.style.display=quick?'flex':'none';
+   $('pip-info').hidden=!quick;
+   $('pip-size').closest('label').hidden=!quick||!contracts.has($('pair').value);
+   $('tv-price').style.display=quick?'none':'';
+   if(!quick)$('formula').textContent=priceFormula;
+  }
+  let priceFormula;
+  direction(false);
+  for(const n of [50,100,500])$('move-'+n).onclick=()=>{$('move').value=String(n);forexOutput()};
+  for(const id of ['profit','loss'])$(id).onclick=()=>{direction(id==='loss');forexOutput()};
+  for(const id of ['prices','quick-pip'])$(id).onclick=()=>{switchView(id==='quick-pip');forexOutput()};
   const fxFormula=$('formula').textContent;
   function configure(){
    autoEntry=true;
@@ -158,6 +236,7 @@
    const spec=contracts.get($('pair').value);
    const size=$('multiplier');
    size.closest('label').hidden=!spec;
+   $('pip-size').value=renderNumber(spec?.unit?( $('pair').value==='xag'?0.001:0.01):1,5);
    size.value=String(spec?.size||1);
    $('lots').closest('label').firstChild.textContent=spec?t('Lots / contracts','Lotti / contratti'):t('Standard lots','Lotti standard');
    if(!spec){$('formula').textContent=fxFormula;return}
@@ -165,8 +244,12 @@
    $('formula').textContent=t('Net result = signed price change × lots × contract multiplier − costs. The multiplier is an example. Check your broker’s contract before calculating.','Risultato netto = variazione di prezzo con segno × lotti × moltiplicatore − costi. Il moltiplicatore è un esempio. Verifica le condizioni del contratto con il broker.');
   }
   configure();
+  priceFormula=$('formula').textContent;
+  switchView(false);
   $('pair').onchange=()=>{
    configure();
+   priceFormula=$('formula').textContent;
+   switchView($('quick-pip').getAttribute('aria-pressed')==='true');
    $('opening').value=$('closing').value='';
    $('costs').value='0';
    forexOutput();
@@ -181,8 +264,9 @@
  }
  function forexOutput(){
   const pair=$('pair').value, spec=contracts.get(pair), currency=spec?.currency||pair.slice(3).toUpperCase();
-  const pip=currency==='JPY'?0.01:0.0001;
-  const supported=!spec||pair==='xau'||pair==='brent';
+  if($('quick-pip').getAttribute('aria-pressed')==='true')return quickOutput(pair,spec,currency);
+  const pip=pipSize(currency);
+  const supported=(!spec&&!manual.has(pair))||pair==='xau'||pair==='brent';
   const quote=supported&&MarketData.current?stats(pair).v:null;
   const rate=$('use-rate');
   rate.hidden=!supported;
@@ -190,9 +274,13 @@
   $('contract-note').hidden=!spec;
   rate.textContent=rate.disabled?t('Enter prices manually','Inserisci i prezzi manualmente'):t('Use as entry price','Usa come prezzo di apertura')+' · '+renderNumber(quote,6);
   $('quote-time').textContent=quote?stamps(pair):'';
-  if(!supported)applyReference(pair);
+  if(manual.has(pair)){
+   rate.hidden=false;
+   $('quote-time').textContent=t('Manual prices only','Solo prezzi manuali');
+   $('open-chart').removeAttribute('href');
+  }else if(!supported)applyReference(pair);
   $('open-chart').hidden=!supported;
-  $('open-chart').href='markets.html?symbol='+pair;
+  if(supported)$('open-chart').href='markets.html?symbol='+pair;
   $('result-label').textContent=t('Net profit or loss','Utile o perdita netti')+' · '+currency;
   $('costs').closest('label').firstChild.textContent=t('Total costs','Costi totali')+' ('+currency+')';
   $('validation').hidden=true;
