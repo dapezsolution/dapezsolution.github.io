@@ -1,0 +1,41 @@
+name: Economic calendar
+on:
+  schedule:
+    - cron: '12,42 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [tools/economic_calendar.py, assets/calendar/settings.json, .github/workflows/economic-calendar.yml]
+permissions:
+  contents: write
+concurrency:
+  group: economic-calendar
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Read releases and update the separate calendar feed
+        shell: bash
+        run: |
+          set -euo pipefail
+          dest="$RUNNER_TEMP/calendar-feed"
+          if git ls-remote --exit-code origin refs/heads/calendar-data >/dev/null; then
+            git fetch --no-tags --depth=1 origin refs/heads/calendar-data
+            git worktree add --detach "$dest" FETCH_HEAD
+          else
+            test "$?" = 2
+            git worktree add --detach "$dest" HEAD
+            git -C "$dest" switch --orphan calendar-data
+          fi
+          args=()
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then args+=(--manual); fi
+          python3 tools/economic_calendar.py "$dest/events.json" "${args[@]}"
+          test -f "$dest/events.json" || exit 0
+          git -C "$dest" add -- events.json
+          if git -C "$dest" diff --cached --quiet; then exit 0; fi
+          git -C "$dest" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh economic calendar'
+          git -C "$dest" push origin HEAD:refs/heads/calendar-data
