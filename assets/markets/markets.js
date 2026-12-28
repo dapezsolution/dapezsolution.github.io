@@ -20,7 +20,7 @@ function update(id,html){
 function renderTables(){
  update('quotes',majors.map(k=>{
   const {v,chg,date}=stats(k);
-  return '<button class="quote" data-key="'+k+'" aria-pressed="'+(k===key)+'" title="'+names[k][1]+' · '+measure(k)+' · '+dateFmt(date,true)+'"><span class="quote-head">'+mark(k)+caption(k)+'</span><strong>'+price(v,k)+'</strong><span class="quote-foot">'+delta(chg)+'<time datetime="'+date+'">'+dateFmt(date)+'</time></span>'+spark(k,true)+'</button>';
+  return '<button class="quote" data-key="'+k+'" aria-pressed="'+(k===key)+'" title="'+names[k][1]+' · '+measure(k)+' · '+(k==='ted'&&MarketData.tedInfo?MarketData.tedInfo().note:dateFmt(date,true))+'"><span class="quote-head">'+mark(k)+caption(k)+'</span><strong>'+price(v,k)+'</strong><span class="quote-foot">'+delta(chg)+'<time datetime="'+date+'">'+(k==='ted'?stamps(k):dateFmt(date))+'</time></span>'+spark(k,true)+'</button>';
  }).join(''));
  function table(keys,isFx){
   const head='<div class="row"><span>'+(isFx?t('Pair','Coppia'):t('Market','Mercato'))+'</span>'+(isFx?'<span>'+t('Trend','Trend')+'</span>':'')+'<span>'+(isFx?t('Ask','Lettera'):t('Price','Prezzo'))+'</span><span>'+t('Change','Var.')+'</span></div>';
@@ -70,7 +70,18 @@ function renderChart(){
  $('summary').classList.toggle('long',values.some(v=>price(v).length>11));
  $('summary').innerHTML=rows.map(([text,num])=>'<div><dt>'+text+'</dt><dd>'+price(num)+'</dd></div>').join('');
  const stamp=stamps(key);
- $('chart-source').innerHTML='<a target="_blank" rel="noopener" href="'+src(key)+'">'+(key==='ted'?'Hamed Saghafi':'TGJU')+' '+icons('out')+'</a><span>'+t('Last quote','Ultimo dato')+' · '+stamp+(stamp.includes('·')?' '+t('Tehran','Teheran'):' '+date.slice(0,4))+'</span>';
+ if(key==='ted'&&MarketData.tedInfo){
+  const info=MarketData.tedInfo(),box=$('chart-source');
+  const link=(url,label)=>{
+   const a=document.createElement('a');
+   a.href=url;a.textContent=label+' ↗';a.target='_blank';a.rel='noopener';
+   return a;
+  };
+  const note=document.createElement('span');
+  note.textContent=info.note;
+  box.replaceChildren(link(info.url,t('Latest close','Ultima chiusura')),note);
+  if(info.compare)box.append(link(info.compare,t('Compare with Bourse24','Confronta con Bourse24')+(info.compare.endsWith('/375546')?' · 16:59 '+t('Tehran','Teheran'):'')));
+ }else $('chart-source').innerHTML='<a target="_blank" rel="noopener" href="'+src(key)+'">'+(key==='ted'?'Hamed Saghafi':'TGJU')+' '+icons('out')+'</a><span>'+t('Last quote','Ultimo dato')+' · '+stamp+(stamp.includes('·')?' '+t('Tehran','Teheran'):' '+date.slice(0,4))+'</span>';
  const params=new URLSearchParams({symbol:key,unit,days:range});
  language.search=params;
  const dest='?'+params;
@@ -191,7 +202,7 @@ function about(type){
  const sources=[
   ['forex',t('Forex & pricing','Forex e quotazioni'),fxText,'https://www.tgju.org/','TGJU'],
   ['forex',t('Price changes','Variazioni dei prezzi'),daily],
-  ['iran',t('Iranian markets','Mercati iraniani'),t('One toman equals ten Iranian rials. Foreign currencies use free-market rates. Gold is priced per gram of 18-karat gold. TEDPIX is the Tehran Stock Exchange index, shown at its last available close.','Un toman equivale a dieci rial iraniani. I cambi si riferiscono al mercato libero. L’oro è quotato per grammo a 18 carati. Il TEDPIX è l’indice della Borsa di Teheran, all’ultima chiusura disponibile.'),indexSource,'TEDPIX'],
+  ['iran',t('Iranian markets','Mercati iraniani'),t('One toman equals ten Iranian rials. Foreign currencies use free-market rates. Gold is priced per gram of 18-karat gold. TEDPIX is the Tehran Stock Exchange index, shown at its last available close.','Un toman equivale a dieci rial iraniani. I cambi si riferiscono al mercato libero. L’oro è quotato per grammo a 18 carati. Il TEDPIX è l’indice della Borsa di Teheran, all’ultima chiusura disponibile.'),src('ted'),'TEDPIX'],
   ['macro',t('Inflation','Inflazione'),cpi,'https://hamedsaghafi.com/fa/iran-inflation-rate/','Hamed Saghafi']
  ];
  const html=sources.filter(([tag])=>type==='all'||type===tag).map(([,head,p,url,name])=>'<h3>'+head+'</h3><p>'+p+(url?' <a href="'+url+'" target="_blank" rel="noopener">'+name+' '+icons('out')+'</a>':'')+'</p>').join('');
