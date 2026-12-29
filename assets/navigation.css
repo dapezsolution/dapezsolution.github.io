@@ -107,3 +107,19 @@ html.ds-lock .ds-top {z-index:1000}
   background:#06172770;
 }
 @media(max-width:419px){#nav.ds-fallback::before{right:94vw}}
+
+.ds-end {gap:2px;flex-wrap:wrap}
+.ds-social {display:flex;align-items:center;flex-wrap:wrap}
+.ds-social a {display:grid;place-items:center;width:44px;height:44px;color:#f7fafc;border-radius:6px}
+.ds-social svg {width:18px;height:18px;fill:currentColor}
+.ds-social a:hover,.ds-social a:focus-visible {color:#e1bc77;background:#ffffff12}
+.soc {flex-wrap:wrap}
+@media(max-width:390px){
+ .ds-end>a {padding-inline:8px}
+ .ds-social a {width:40px}
+}
+@media(max-width:345px){
+ .ds-end>a {padding-inline:6px;font-size:13px}
+ .ds-social a {width:36px}
+ .ds-end .ds-locale summary {min-width:38px}
+}

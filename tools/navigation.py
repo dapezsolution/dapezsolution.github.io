@@ -19,7 +19,19 @@ LINKS=[
  ('about','About us','Chi siamo'),('contact','Contact','Contatti'),('newsletter','Newsletter','Newsletter'),
  ('methodology','Methodology','Metodologia'),('legal','Legal &amp; Privacy','Note legali e privacy')]
 
+INSTAGRAM = ('<a href="https://www.instagram.com/dapezsolution/" title="Instagram @dapezsolution" '
+             'aria-label="Instagram @dapezsolution" target="_blank" rel="noopener">'
+             '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2">'
+             '<rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="12" cy="12" r="4.5"/>'
+             '</g><circle cx="17.7" cy="6.4" r="1.2" fill="currentColor"/></svg></a>')
+
+
 def render(page,html):
+    footer=re.search(r'<footer.*?<div class="soc">(.*?)</div>',html,re.S)[1]
+    icons=dict(re.findall(r'(<a href="([^"]+)"[^>]*>.*?</a>)',footer,re.S))
+    social=''.join(next(a for a,url in icons.items() if url.startswith(prefix))
+                   for prefix in ('mailto:', 'https://www.linkedin.com/', 'https://x.com/'))+INSTAGRAM
+
     it='<html lang="it"' in html
     def t(en,italian):return italian if it else en
     base=t('/','/it/')
@@ -61,7 +73,7 @@ def render(page,html):
           <div class="ds-tools">{links[11]}{''.join(links[14:])}</div>
         </details>
       </nav>
-      <div class="ds-end"><a href="{cta}">{t("Subscribe","Iscriviti")}</a>{globe.replace('data-language','data-mirror')}</div>
+      <div class="ds-end"><a href="{cta}">{t("Subscribe","Iscriviti")}</a><div class="ds-social">{social}</div>{globe.replace('data-language','data-mirror')}</div>
     </div>
   </dialog>
   <script>{MENU_CORE}</script>
@@ -75,6 +87,12 @@ def render(page,html):
         html=re.sub(r'/assets/'+re.escape(name)+r'(?:\?v=[\w.-]+)?(?=")',
                     f'/assets/{name}?v={version}',html)
     html=re.sub(r'<a class="ds-sub"[^>]*>.*?</a>','',html)
+    def with_instagram(match):
+        row=match[1]
+        if 'instagram.com/dapezsolution/' not in row:
+            row+=INSTAGRAM
+        return row+'</div>'
+    html=re.sub(r'(<div class="soc">.*?)</div>',with_instagram,html,flags=re.S)
     sub=f'<a class="ds-sub" href="{cta}">{t("Subscribe","Iscriviti")}</a>'
     html,n=re.subn(r'(<footer\b.*?<div class="soc">.*?)</div>',lambda m:m[1]+sub+'</div>',html,count=1,flags=re.S)
     assert n,page
