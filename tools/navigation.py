@@ -49,7 +49,7 @@ def render(page,html):
         {''.join(links[8:14])}
         <div class="ds-tools">{''.join(links[14:])}</div>
       </nav>
-      <div class="ds-end"><a href="{cta}">{t("Subscribe to newsletter","Iscriviti alla newsletter")}</a>{globe.replace('data-language','data-mirror')}</div>
+      <div class="ds-end"><a href="{cta}">{t("Subscribe","Iscriviti")}</a>{globe.replace('data-language','data-mirror')}</div>
     </div>
   </dialog>
 </header>'''
