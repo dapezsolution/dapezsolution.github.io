@@ -29,7 +29,7 @@
 
 <script src="assets/markets/market-kit.js" defer></script>
 <script src="assets/markets/ticker.js?v=fx1" defer></script>
-<script src="assets/markets/calculator.js?v=pips40" defer></script>
+<script src="assets/markets/calculator.js?v=groups1" defer></script>
 <link rel="stylesheet" href="assets/markets/tools.css">
 <link rel="stylesheet" href="assets/markets/tool-frame.css">
 <script src="assets/markets/tools.js" defer></script>
@@ -139,7 +139,15 @@
     <input id="rates-world" type="radio" name="rates-view" aria-controls="world-panel"><label for="rates-world">International Currency</label>
     <div id="local-panel"><small>Toman</small><div id="presets"></div></div>
     <div id="world-panel">
-   <small>Indicative ask rates · TGJU · Tehran time · may be delayed</small>
+     <select id="rate-group" aria-label="Instrument category" style="width:100%;min-height:40px;border:1px solid var(--line);border-radius:7px;background:white;color:#15334c;font:inherit;padding:6px 10px">
+      <option value="fx">Currencies</option>
+      <option value="indices">Indices</option>
+      <option value="bonds">Bonds</option>
+      <option value="metals">Metals</option>
+      <option value="energy">Energy</option>
+      <option value="crypto">Crypto</option>
+     </select>
+     <small id="rate-source" style="display:block;margin:8px 0"></small>
    <div id="global-rates"><p>No quotes available.</p></div>
     </div>
    </div>

@@ -54,7 +54,7 @@
   return age>=0&&age<5*86400000;
  }
  async function loadReferences(){
-  if(loading||mode!=='forex'||document.hidden)return;
+  if(loading||(mode!=='forex'&&!$('rate-group'))||document.hidden)return;
   loading=true;
   const urls=['dapezsolutions.com','www.dapezsolutions.com','dapezsolution.github.io'].includes(location.hostname)?[bundled,published]:[bundled];
   try{
@@ -70,6 +70,7 @@
    }));
   }finally{
    loading=false;
+   internationalRates();
    if(mode==='forex')forexOutput();
   }
  }
@@ -232,7 +233,7 @@
    size.closest('label').firstChild.textContent=spec.unit==='oz'?t('Troy ounces per lot','Once troy per lotto'):spec.unit==='bbl'?t('Barrels per lot','Barili per lotto'):spec.currency+t(' per point per lot',' per punto per lotto');
    $('formula').textContent=t('Net result = signed price change × lots × contract multiplier − costs. The multiplier is an example. Check your broker’s contract before calculating.','Risultato netto = variazione di prezzo con segno × lotti × moltiplicatore − costi. Il moltiplicatore è un esempio. Verifica le condizioni del contratto con il broker.');
   }
-  if(dedicated&&pairs.includes(params.get('pair'))){
+  if(dedicated&&(pairs.includes(params.get('pair'))||manual.has(params.get('pair'))||contracts.has(params.get('pair')))){
    $('pair').value=params.get('pair');
    document.querySelector('[data-language]').search='?pair='+$('pair').value;
   }
@@ -371,21 +372,48 @@
   }
   output();
  }
+ function internationalRates(){
+  const group=$('rate-group');
+  if(!group)return;
+  const kind=group.value;
+  const chart=kind==='bonds'||kind==='crypto';
+  const note=kind==='bonds'?t('US Treasury yields (%) · TradingView charts only','Rendimenti Treasury USA (%) · solo grafici TradingView'):
+   kind==='crypto'?t('BTC reference · TGJU · Tehran time. TradingView charts only.','BTC indicativo · TGJU · ora di Teheran. Solo grafici TradingView.'):
+   t('Indicative TGJU quotes · Tehran time where available · may be delayed','Quotazioni indicative TGJU · ora di Teheran se disponibile · possibili ritardi');
+  $('rate-source').textContent=note;
+  const groups={
+   fx:[...MarketData.fx,...manual].map(id=>[id,id.slice(0,3).toUpperCase()+'/'+id.slice(3).toUpperCase()+(id==='usdcnh'?' · Offshore':'')]),
+   indices:instruments.slice(2).flatMap(([,rows])=>rows),
+   metals:instruments[0][1],energy:instruments[1][1],
+   bonds:[['US02Y',t('US 2-year yield','Rendimento USA 2 anni')],['US10Y',t('US 10-year yield','Rendimento USA 10 anni')]],
+   crypto:[['btc','BTC/USD'],['eth','ETH/USD']]
+  };
+  const missing=t('Quote unavailable','Prezzo non disponibile');
+  const html=groups[kind].map(([id,label])=>{
+   const spec=contracts.get(id);
+   let price,stamp;
+   if(tvSymbols[id]){
+    const row=references.get(id);
+    if(fresh(row)){price=row.value;stamp=row.date;}
+   }else if(MarketData.current&&(MarketData.fx.includes(id)||['xau','brent','btc'].includes(id))){
+    const {v,date}=stats(id);
+    const clock=stamps(id).split(' · ')[1];
+    if(Number.isFinite(v)&&v>0&&date){price=v;stamp=date+(clock?' · '+clock:'');}
+   }
+   const unit=kind==='bonds'?t('Yield %','Rendimento %'):kind==='indices'?t('points','punti'):
+    spec?.unit==='oz'?t('USD / troy oz','USD / oncia troy'):spec?.unit==='bbl'?t('USD / barrel','USD / barile'):
+    kind==='crypto'?'USD / '+id.toUpperCase():id.slice(3).toUpperCase()+' / '+id.slice(0,3).toUpperCase();
+   const symbol=kind==='crypto'?id.toUpperCase()+'USD':id;
+   const href=chart?'https://www.tradingview.com/symbols/'+symbol+'/':'forex-calculator.html?pair='+id;
+   return '<a class="rate" style="grid-template-columns:minmax(0,1fr) auto;min-height:60px;overflow-wrap:anywhere" href="'+href+'"'+(chart?' target="_blank" rel="noopener"':'')+'>'+
+    '<span>'+label+'<small>'+(stamp||(kind==='bonds'?'TradingView':missing))+'</small></span>'+
+    '<b>'+(price?renderNumber(price,6):chart?t('Chart','Grafico'):'—')+'<small>'+unit+' ↗</small></b></a>';
+  }).join('');
+  if($('global-rates').innerHTML!==html)$('global-rates').innerHTML=html;
+ }
  function refresh(){
   if(dedicated)return output();
-  const international=$('global-rates');
-  if(international){
-   international.innerHTML=MarketData.fx.map(k=>{
-    const {date,v}=stats(k);
-    if(!Number.isFinite(v)||v<=0||!date)return '';
-    const base=k.slice(0,3).toUpperCase(),quote=k.slice(3).toUpperCase();
-    const stamp=stamps(k);
-    const clock=stamp.includes(' · ')?' · '+stamp.split(' · ').pop():'';
-    return '<a class="rate" style="grid-template-columns:1fr auto;min-height:58px" href="forex-calculator.html?pair='+k+'">'+
-     '<span>'+base+'/'+quote+'<small>'+date+clock+'</small></span>'+
-     '<b>'+renderNumber(v,6)+'<small>'+quote+' / '+base+' ↗</small></b></a>';
-   }).join('')||t('No quotes available.','Quotazioni non disponibili.');
-  }
+  internationalRates();
   $('presets').innerHTML=[...foreign,'gold'].map(k=>{
    const {v,chg}=stats(k);
    return '<button type="button" class="rate" data-preset="'+k+'">'+mark(k)+'<span>'+names[k][0]+(k==='gold'?' / g':'')+'<small>'+stamps(k)+'</small></span>'+spark(k,false)+'<b>'+format(v/10)+'<small class="'+(chg<0?'loss':'gain')+'">'+percent(chg)+'</small></b></button>';
@@ -406,6 +434,13 @@
  };
  const valid=(k,d)=>currencies.includes(params.get(k))?params.get(k):d;
  setup(mode,valid('from','usd'),valid('to','toman'));
+ if($('rate-group')){
+  const group=$('rate-group');
+  group.onchange=internationalRates;
+  window.addEventListener('pageshow',internationalRates);
+  internationalRates();
+  loadReferences();
+ }
  MarketData.start(()=>{
   document.dispatchEvent(new Event('market-data'));
   refresh();
