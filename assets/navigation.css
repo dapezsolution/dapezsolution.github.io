@@ -74,3 +74,22 @@ html:has(#nav[open]) {overflow:hidden}
 }
 #nav .ds-markets[open] summary::after {transform:rotate(225deg);margin-block:4px 0}
 #nav .ds-markets:has([aria-current]) summary {color:#f4ce88}
+
+/* Keep the disclosure arrow outside the main labels' alignment box. */
+#nav nav > a, #nav .ds-markets summary {
+  display:block;position:relative;box-sizing:border-box;width:100%;
+  text-align:center;padding:10px 12px;min-height:44px;height:auto;
+  font:inherit;line-height:1.35;color:#f7fafc;
+}
+#nav .ds-markets summary::after {
+  position:absolute;right:14px;top:50%;margin:0;
+  transform:translateY(-70%) rotate(45deg);
+}
+#nav .ds-markets[open] summary::after {
+  margin:0;transform:translateY(-30%) rotate(225deg);
+}
+#nav nav > a:is(:hover,:focus-visible,[aria-current]),
+#nav .ds-markets summary:is(:hover,:focus-visible),
+#nav .ds-markets:has([aria-current]) summary {
+  color:#f4ce88;background:#ffffff10;box-shadow:none;
+}
