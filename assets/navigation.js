@@ -15,7 +15,7 @@
   // Some market pages still register legacy click handlers on #hamb.
   open.addEventListener('click', e => {
     e.stopImmediatePropagation();
-    panel.querySelector('.ds-markets').open = false;
+    for (const group of panel.querySelectorAll('nav > details')) group.open = false;
     panel.showModal();
     panel.scrollTop = 0;
     open.setAttribute('aria-expanded','true');

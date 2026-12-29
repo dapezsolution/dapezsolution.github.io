@@ -64,32 +64,32 @@ html:has(#nav[open]) {overflow:hidden}
 #nav nav [aria-current]::after {content:none}
 #nav .ds-cap button {width:44px}
 #nav .ds-sheet {box-sizing:border-box}
-#nav .ds-markets summary {
+#nav nav > details summary {
   justify-content:space-between;padding:9px 12px;font:inherit;
   line-height:1.35;min-height:44px;height:auto;scroll-margin-bottom:90px;
 }
-#nav .ds-markets summary::after {
+#nav nav > details summary::after {
   content:"";width:8px;height:8px;border:solid var(--gold);
   border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 4px;
 }
-#nav .ds-markets[open] summary::after {transform:rotate(225deg);margin-block:4px 0}
-#nav .ds-markets:has([aria-current]) summary {color:#f4ce88}
+#nav nav > details[open] summary::after {transform:rotate(225deg);margin-block:4px 0}
+#nav nav > details:has([aria-current]) summary {color:#f4ce88}
 
 /* Keep the disclosure arrow outside the main labels' alignment box. */
-#nav nav > a, #nav .ds-markets summary {
+#nav nav > a, #nav nav > details summary {
   display:block;position:relative;box-sizing:border-box;width:100%;
-  text-align:center;padding:10px 12px;min-height:44px;height:auto;
+  text-align:left;padding:10px 12px;min-height:44px;height:auto;
   font:inherit;line-height:1.35;color:#f7fafc;
 }
-#nav .ds-markets summary::after {
+#nav nav > details summary::after {
   position:absolute;right:14px;top:50%;margin:0;
   transform:translateY(-70%) rotate(45deg);
 }
-#nav .ds-markets[open] summary::after {
+#nav nav > details[open] summary::after {
   margin:0;transform:translateY(-30%) rotate(225deg);
 }
-#nav nav > a:is(:hover,:focus-visible,[aria-current]),
-#nav .ds-markets summary:is(:hover,:focus-visible),
-#nav .ds-markets:has([aria-current]) summary {
+#nav nav a:is(:hover,:focus-visible,[aria-current]),
+#nav nav > details summary:is(:hover,:focus-visible),
+#nav nav > details:has([aria-current]) summary {
   color:#f4ce88;background:#ffffff10;box-shadow:none;
 }

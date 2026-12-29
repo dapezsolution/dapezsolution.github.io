@@ -11,8 +11,8 @@ LINKS=[
  ('history','Market history','Dati storici'),('tse','Tehran Stock Exchange','Borsa di Teheran'),
  ('daily','Daily log','Diario di mercato'),('news','News','Notizie economiche iraniane'),
  ('research','Reports','Rapporti'),('articles','Articles','Articoli'),('services','Services','Servizi'),
- ('about','About','Chi sono'),('contact','Contact','Contatti'),('newsletter','Newsletter','Newsletter'),
- ('methodology','Methodology','Metodologia'),('legal','Legal &amp; privacy','Note legali e privacy')]
+ ('about','About us','Chi siamo'),('contact','Contact','Contatti'),('newsletter','Newsletter','Newsletter'),
+ ('methodology','Methodology','Metodologia'),('legal','Legal &amp; Privacy','Note legali e privacy')]
 
 def render(page,html):
     it='<html lang="it"' in html
@@ -50,8 +50,12 @@ def render(page,html):
           <div class="ds-tools">{''.join(links[:7])}</div>
         </details>
         {links[7]}
-        {''.join(links[8:14])}
-        <div class="ds-tools">{''.join(links[14:])}</div>
+        {''.join(links[8:11])}
+        <details class="ds-about">
+          <summary>{t('About','Chi siamo')}</summary>
+          <div class="ds-tools">{links[11]}{''.join(links[14:])}</div>
+        </details>
+        {''.join(links[12:14])}
       </nav>
       <div class="ds-end"><a href="{cta}">{t("Subscribe","Iscriviti")}</a>{globe.replace('data-language','data-mirror')}</div>
     </div>
