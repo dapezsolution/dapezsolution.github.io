@@ -228,3 +228,9 @@ section.tint { background: var(--surface); }
 @media(min-width:901px){.site-header .nav{gap:clamp(10px,1.32vw,18px);font-size:14px;white-space:nowrap}.site-header .nav .market-link{font-weight:700;color:var(--blue)}}
 @media(min-width:901px) and (max-width:1030px){.site-header .nav{font-size:13px;gap:10px}.site-header .btn-sm{font-size:13px;padding:7px 10px}.site-header .brand-name{font-size:18px}}
 @media(max-width:380px){body .ask-band a.btn{max-width:100%;white-space:normal;overflow-wrap:anywhere;padding-inline:10px;font-size:14px}.site-footer a{overflow-wrap:anywhere}}
+
+.site-header .nav .home-link{font-weight:700;color:var(--blue)}
+@media(max-width:900px){.site-header .nav.open{max-height:78dvh;overflow-y:auto}}
+@media(min-width:901px) and (max-width:1060px){.site-header .nav:has(.home-link){gap:8px;font-size:13px}}
+.service-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+#latest-reports .reports>.report:nth-child(n+6){display:none}
