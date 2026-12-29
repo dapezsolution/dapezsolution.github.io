@@ -93,3 +93,17 @@ html:has(#nav[open]) {overflow:hidden}
 #nav nav > details:has([aria-current]) summary {
   color:#f4ce88;background:#ffffff10;box-shadow:none;
 }
+
+/* Browsers without modal dialog support or :has(). */
+html.ds-lock {overflow:hidden}
+#nav:not([open]) {display:none}
+#nav.ds-fallback[open] {
+  display:block;position:fixed;top:0;right:0;bottom:0;left:auto;
+  height:100vh;height:100dvh;z-index:2;
+}
+html.ds-lock .ds-top {z-index:1000}
+#nav.ds-fallback::before {
+  content:"";position:fixed;top:0;bottom:0;left:0;right:394px;
+  background:#06172770;
+}
+@media(max-width:419px){#nav.ds-fallback::before{right:94vw}}

@@ -7,6 +7,8 @@ from urllib.parse import urlsplit
 ROOT=Path(__file__).resolve().parents[1]
 VERSIONS={name:sha256((ROOT/'assets'/name).read_bytes()).hexdigest()[:12]
           for name in ('navigation.css','navigation.js')}
+# Bind the drawer as soon as its markup is parsed, ahead of all deferred scripts.
+MENU_CORE=(ROOT/'tools/menu-core.js').read_text().strip()
 GLOBE='<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M2 12h20"/></svg>'
 LINKS=[
  ('markets','Market overview','Panoramica dei mercati'),('calculator','Calculator','Calcolatore'),
@@ -53,16 +55,17 @@ def render(page,html):
           <div class="ds-tools">{''.join(links[:7])}</div>
         </details>
         {links[7]}
-        {''.join(links[8:11])}
+        {''.join(links[8:11]+links[12:14])}
         <details class="ds-about">
           <summary>{t('About','Chi siamo')}</summary>
           <div class="ds-tools">{links[11]}{''.join(links[14:])}</div>
         </details>
-        {''.join(links[12:14])}
       </nav>
       <div class="ds-end"><a href="{cta}">{t("Subscribe","Iscriviti")}</a>{globe.replace('data-language','data-mirror')}</div>
     </div>
   </dialog>
+  <script>{MENU_CORE}</script>
+  <noscript><style>.ds-top #hamb,#nav .ds-cap,#nav .ds-end{{display:none}}.site-header.ds-top{{position:static}}#nav:not([open]){{display:block;position:static;width:100%;height:auto;box-shadow:none}}</style></noscript>
 </header>'''
     html,n=re.subn(r'<header class="site-header(?: ds-top)?">.*?</header>',lambda _:header,html,count=1,flags=re.S)
     assert n,page

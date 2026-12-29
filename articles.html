@@ -33,8 +33,8 @@
 #global-tape .gtape-credit a {color:#b7c8ec}
 </style>
 <link rel="stylesheet" href="assets/markets/forex.css">
-<link rel="stylesheet" href="/assets/navigation.css?v=d39fb9482db2">
-<script defer src="/assets/navigation.js?v=55cc5a6701f2"></script>
+<link rel="stylesheet" href="/assets/navigation.css?v=31441405e3ca">
+<script defer src="/assets/navigation.js?v=55643a152225"></script>
 </head>
 <body>
 <header class="site-header ds-top">
@@ -51,16 +51,74 @@
           <div class="ds-tools"><a class="market-link" href="/markets.html">Market overview</a><a href="/calculator.html">Calculator</a><a href="/forex-calculator.html">Forex</a><a href="/economic-calendar.html">Economic calendar</a><a href="/history.html">Market history</a><a href="/tse.html">Tehran Stock Exchange</a><a href="/daily.html">Daily log</a></div>
         </details>
         <a href="/news.html">News</a>
-        <a href="/research.html">Reports</a><a href="/articles.html" aria-current="page">Articles</a><a href="/services.html">Services</a>
+        <a href="/research.html">Reports</a><a href="/articles.html" aria-current="page">Articles</a><a href="/services.html">Services</a><a href="/contact.html">Contact</a><a href="/newsletter.html">Newsletter</a>
         <details class="ds-about">
           <summary>About</summary>
           <div class="ds-tools"><a href="/about.html">About us</a><a href="/methodology.html">Methodology</a><a href="/legal.html">Legal &amp; Privacy</a></div>
         </details>
-        <a href="/contact.html">Contact</a><a href="/newsletter.html">Newsletter</a>
       </nav>
       <div class="ds-end"><a href="/newsletter.html">Subscribe</a><details class="ds-locale"><summary aria-label="Language"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M2 12h20"/></svg></summary><div><a href="/articles.html" lang="en" hreflang="en" aria-current="page">English</a><a href="/it/articles.html" lang="it" hreflang="it" data-mirror>Italiano</a></div></details></div>
     </div>
   </dialog>
+  <script>(() => {
+  const top = document.querySelector('.ds-top');
+  const open = top.querySelector('#hamb'), panel = top.querySelector('dialog');
+  const close = panel.querySelector('button');
+  const legacy = typeof panel.showModal !== 'function' || typeof panel.close !== 'function';
+  function finish() {
+    const lang = panel.querySelector('.ds-locale');
+    if (lang) lang.open = false;
+    document.documentElement.classList.remove('ds-lock');
+    open.setAttribute('aria-expanded','false');
+    open.focus();
+  }
+  function hide() {
+    if (!legacy) return panel.close();
+    panel.removeAttribute('open');
+    panel.classList.remove('ds-fallback');
+    finish();
+  }
+  // Some market pages still register legacy click handlers on #hamb.
+  open.addEventListener('click', e => {
+    e.stopImmediatePropagation();
+    for (const group of panel.querySelectorAll('nav > details')) group.open = false;
+    if (legacy) {
+      panel.setAttribute('open','');
+      panel.setAttribute('role','dialog');
+      panel.setAttribute('aria-modal','true');
+      panel.classList.add('ds-fallback');
+      close.focus();
+    } else panel.showModal();
+    document.documentElement.classList.add('ds-lock');
+    panel.scrollTop = 0;
+    open.setAttribute('aria-expanded','true');
+  }, true);
+  close.onclick = hide;
+  panel.addEventListener('click', e => {
+    if (e.target === panel) hide();
+  });
+  panel.addEventListener('close', finish);
+  top.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      const item = top.querySelector('.ds-locale[open]');
+      if (!item && !panel.hasAttribute('open')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (item) {
+        item.open = false;
+        item.querySelector('summary').focus();
+      } else hide();
+    }
+    if (e.key !== 'Tab' || !panel.hasAttribute('open')) return;
+    const nodes = [...panel.querySelectorAll('a,button,summary')].filter(n => n.getClientRects().length && (n.tagName === 'SUMMARY' || !n.closest('details:not([open])')));
+    const first = nodes[0], last = nodes[nodes.length - 1];
+    if (e.shiftKey && e.target === first || !e.shiftKey && e.target === last) {
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
+    }
+  });
+})();</script>
+  <noscript><style>.ds-top #hamb,#nav .ds-cap,#nav .ds-end{display:none}.site-header.ds-top{position:static}#nav:not([open]){display:block;position:static;width:100%;height:auto;box-shadow:none}</style></noscript>
 </header>
 <div class="site-alert" id="site-alert" role="region" aria-label="New report" data-id="anthropic-ipo-2026-11-20">
   <div class="wrap">
