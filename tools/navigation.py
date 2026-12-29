@@ -1,0 +1,70 @@
+"""Regenerate static, crawlable navigation after pairing new translations."""
+from pathlib import Path
+import re
+from urllib.parse import urlsplit
+
+ROOT=Path(__file__).resolve().parents[1]
+GLOBE='<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M2 12h20"/></svg>'
+LINKS=[
+ ('markets','Markets','Mercati'),('calculator','Calculator','Calcolatore'),
+ ('forex-calculator','Forex','Forex'),('economic-calendar','Economic calendar','Calendario economico'),
+ ('history','Market history','Dati storici'),('tse','Tehran Stock Exchange','Borsa di Teheran'),
+ ('daily','Daily log','Diario di mercato'),('news','News','Notizie'),
+ ('research','Reports','Rapporti'),('articles','Articles','Articoli'),('services','Services','Servizi'),
+ ('about','About','Chi sono'),('contact','Contact','Contatti'),('newsletter','Newsletter','Newsletter'),
+ ('methodology','Methodology','Metodologia'),('legal','Legal &amp; privacy','Note legali e privacy')]
+
+def render(page,html):
+    it='<html lang="it"' in html
+    def t(en,italian):return italian if it else en
+    base=t('/','/it/')
+    path='/'+page.as_posix().removesuffix('index.html')
+    def link(href,label,attrs=''):
+        current=' aria-current="page"' if href==path else ''
+        return f'<a href="{href}"{attrs}{current}>{label}</a>'
+    langs=''
+    for lang,label,home in [('en','English','/'),('it','Italiano','/it/')]:
+        alt=re.search(f'<link rel="alternate" hreflang="{lang}" href="([^"]+)"',html)
+        href=urlsplit(alt[1]).path if alt else home
+        attrs=f' lang="{lang}" hreflang="{lang}"'
+        if lang!=t('en','it'):attrs+=' data-language'
+        langs+=link(href,label,attrs)
+    globe=f'<details class="ds-locale"><summary aria-label="{t("Language","Lingua")}">{GLOBE}</summary><div>{langs}</div></details>'
+    brand=re.search(r'<a class="brand".*?</a>',html,re.S)[0]
+    brand=re.sub(r'<a [^>]*>',f'<a class="brand" href="{base}" aria-label="DapezSolution · Home">',brand,count=1)
+    links=[link(base+slug+'.html',t(a,b)) for slug,a,b in LINKS]
+    links[0]=links[0].replace('<a ','<a class="market-link" ')
+    menu=t('Menu','Menù')
+    cta=base+'newsletter.html'
+    header=f'''<header class="site-header ds-top">
+  <div class="wrap">{brand}
+    {globe}
+    <button type="button" id="hamb" aria-haspopup="dialog" aria-expanded="false" aria-controls="nav">{menu}<svg width="20" height="18" viewBox="0 0 20 18" aria-hidden="true"><path stroke="currentColor" stroke-width="2" d="M0 2h20M0 9h20M0 16h20"/></svg></button>
+  </div>
+  <dialog id="nav" aria-labelledby="ds-title">
+    <div class="ds-sheet">
+      <div class="ds-cap"><strong id="ds-title">{menu}</strong><button type="button" autofocus aria-label="{t("Close menu","Chiudi menù")}">×</button></div>
+      <nav aria-label="{t("Main","Principale")}">
+        {links[0]}<div class="ds-tools">{''.join(links[1:8])}</div>
+        {''.join(links[8:14])}
+        <div class="ds-tools">{''.join(links[14:])}</div>
+      </nav>
+      <div class="ds-end"><a href="{cta}">{t("Subscribe to newsletter","Iscriviti alla newsletter")}</a>{globe.replace('data-language','data-mirror')}</div>
+    </div>
+  </dialog>
+</header>'''
+    html,n=re.subn(r'<header class="site-header(?: ds-top)?">.*?</header>',lambda _:header,html,count=1,flags=re.S)
+    assert n,page
+    if '/assets/navigation.css' not in html:
+        html=html.replace('</head>','<link rel="stylesheet" href="/assets/navigation.css">\n<script defer src="/assets/navigation.js"></script>\n</head>',1)
+    html=re.sub(r'<a class="ds-sub"[^>]*>.*?</a>','',html)
+    sub=f'<a class="ds-sub" href="{cta}">{t("Subscribe","Iscriviti")}</a>'
+    html,n=re.subn(r'(<footer\b.*?<div class="soc">.*?)</div>',lambda m:m[1]+sub+'</div>',html,count=1,flags=re.S)
+    assert n,page
+    return html
+
+if __name__=='__main__':
+    for file in ROOT.rglob('*.html'):
+        old=file.read_text()
+        if 'class="site-header' in old:
+            file.write_text(render(file.relative_to(ROOT),old))

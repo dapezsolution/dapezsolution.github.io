@@ -19,6 +19,7 @@ def pair(page):
 
 
 def build():
+    from navigation import render
     pages = {}
     for folder in ("", "it", "reports", "articles"):
         for file in sorted((ROOT / folder).glob("*.html")):
@@ -39,7 +40,7 @@ def build():
                     for lang, target in alternatives)
         html = re.sub(r'<link rel="(?:canonical|alternate" hreflang="[^"]+)"[^>]*>\n?', '', original)
         html = html.replace('</title>', '</title>\n' + '\n'.join(tags), 1)
-        (ROOT / page).write_text(html)
+        (ROOT / page).write_text(render(page, html))
         links.append(f'  <url><loc>{escape(url(page))}</loc></url>')
     (ROOT / 'sitemap.xml').write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
