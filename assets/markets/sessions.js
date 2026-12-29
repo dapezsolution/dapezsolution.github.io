@@ -34,7 +34,6 @@
   selectedCity.append(' · ',current);
   clocks.forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)));
   selectedZone=id;
-  revealCity();
  }
  function revealCity(){
   const active=strip.querySelector('[aria-pressed=true]');
@@ -42,11 +41,12 @@
  }
  let selectedZone=zone.value;
  choose(selectedZone);
- if(window.ResizeObserver)new ResizeObserver(revealCity).observe(strip);
+ // Start at Sydney even when a saved zone is restored.
  strip.addEventListener('click',event=>{
   const button=event.target.closest('button');
   if(!button)return;
   choose(button.dataset.city);
+  revealCity();
   offset=0;
   tick(true);
   window.dispatchEvent(new CustomEvent('dapez:zone',{detail:selectedZone}));

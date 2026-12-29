@@ -13,12 +13,14 @@
  function number(id){
   const input=$(id);
   let raw=input.value.trim().replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/٫/g,it?',':'.').replace(/٬/g,it?'.':',');
+  const negative=id==='move'&&/^[-−]/.test(raw);
+  if(negative)raw=raw.slice(1);
   const valid=it?/^(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{1,10})?$/:/^(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,10})?$/;
   const value=valid.test(raw)?Number(it?raw.replace(/\./g,'').replace(',','.'):raw.replace(/,/g,'')):NaN;
   const ok=Number.isFinite(value)&&value<=Number.MAX_SAFE_INTEGER&&(id!=='buy'||value>0)&&(id!=='fee'||value<=100);
   input.setAttribute('aria-invalid',String(!ok));
-  if(!ok)throw new Error(id==='fee'?t('Enter a fee from 0 to 100%.','Inserisci una commissione tra 0 e 100%.'):id==='buy'?t('The purchase price must be positive.','Il prezzo di acquisto deve essere positivo.'):t('Enter a non-negative amount, such as 1,250.50.','Inserisci un importo positivo o zero, ad esempio 1.250,50.'));
-  return value;
+  if(!ok)throw new Error(id==='move'?t('Enter a number of pips.','Inserisci il numero di pip.'):id==='fee'?t('Enter a fee from 0 to 100%.','Inserisci una commissione tra 0 e 100%.'):id==='buy'?t('The purchase price must be positive.','Il prezzo di acquisto deve essere positivo.'):t('Enter a non-negative amount, such as 1,250.50.','Inserisci un importo positivo o zero, ad esempio 1.250,50.'));
+  return negative?-value:value;
  }
  const renderNumber=(v,digits=2)=>v.toLocaleString(locale,{maximumFractionDigits:Math.abs(v)>0&&Math.abs(v)<.01?10:digits});
  function unitValue(k){
@@ -145,28 +147,26 @@
   $('quote-time').textContent='';
   $('contract-note').hidden=$('open-chart').hidden=$('use-rate').hidden=true;
   $('validation').hidden=true;
-  $('result-label').textContent=t('Profit or loss before costs','Utile o perdita prima dei costi')+' · '+currency;
+  $('result-label').textContent=t('Value','Valore')+' · '+currency;
   $('result').textContent='—';
   $('equation').textContent='';
-  const unit=$('step-unit').value;
   const base=pair.slice(0,3).toUpperCase();
   $('pip-info').textContent=spec?
    t('Example settings. Check pip size and contract with your broker.','Valori di esempio. Verifica pip e contratto con il broker.'):
    '1 '+t('lot','lotto')+' = '+renderNumber(100000)+' '+base+' · 1 pip = '+renderNumber(pipSize(currency),6)+' '+currency;
-  $('formula').textContent=t('Gross result in quote currency = signed move × unit size × lots × contract size. One pipette is one tenth of a pip.','Risultato lordo nella valuta quotata = movimento con segno × dimensione unità × lotti × contratto. Una pipetta è un decimo di pip.');
+  $('formula').textContent=t('Gross result in quote currency = signed pips × pip size × lots × contract size.','Risultato lordo nella valuta quotata = pip con segno × dimensione del pip × lotti × contratto.');
   try{
    const lots=number('lots'),count=number('move'),size=spec?number('multiplier'):100000;
    const pip=spec?number('pip-size'):pipSize(currency);
    if(Math.min(lots,size,pip)<=0)throw Error(t('Lots, contract and pip size must be positive.','Lotti, contratto e dimensione del pip devono essere positivi.'));
-   const step=unit==='pip'?pip:pip/10;
-   const value=step*lots*size;
-   const amount=value*count*($('loss').getAttribute('aria-pressed')==='true'?-1:1);
+   const value=pip*lots*size;
+   const amount=value*count;
    if(Math.max(value,Math.abs(amount))>Number.MAX_SAFE_INTEGER)throw Error(t('Value too large.','Valore troppo grande.'));
    const fmt=n=>n&&Math.abs(n)<1e-8?n.toExponential(3):renderNumber(n||0,8);
    const answer=fmt(amount)+' '+currency;
    $('result').textContent=answer;
    $('result').classList.toggle('compact',answer.length>19);
-   $('equation').textContent='1 '+(unit==='pipette'&&it?'pipetta':unit)+' = '+fmt(step)+' · '+fmt(value)+' '+currency+'/'+(unit==='pipette'&&it?'pipetta':unit);
+   $('equation').textContent='1 pip = '+fmt(pip)+' · '+fmt(value)+' '+currency+'/pip';
   }catch(e){
    $('validation').textContent=e.message;
    $('validation').hidden=false;
@@ -197,10 +197,7 @@
   const row=items=>'<div style="display:flex;gap:6px;grid-column:1/-1">'+items+'</div>';
   $('entry').insertAdjacentHTML('afterbegin',row(btn('prices',t('Entry & exit','Apertura e chiusura'))+btn('quick-pip',t('Quick pip calculator','Calcolo rapido pip'))));
   $('lots').closest('label').insertAdjacentHTML('afterend',
-   field('move',t('Move','Movimento'),'50')+
-   select('step-unit',t('Unit','Unità'),'<option value="pip">Pip</option><option value="pipette">'+t('Pipette','Pipetta')+'</option>')+
-   row([50,100,500].map(n=>btn('move-'+n,n)).join(''))+
-   row(btn('profit',t('Profit +','Utile +'))+btn('loss',t('Loss −','Perdita −')))+
+   field('move',t('Move (pips)','Movimento (pip)'),'50')+
    '<small style="grid-column:1/-1" id="pip-info"></small>'+
    field('pip-size',t('Price change per pip','Variazione per pip'),''));
   function press(id,on){
@@ -209,25 +206,17 @@
    b.style.background=on?'#164873':'#f0f5fa';
    b.style.color=on?'white':'#15334c';
   }
-  function direction(loss){
-   press('loss',loss);
-   press('profit',!loss);
-  }
   function switchView(quick){
    press('prices',!quick);
    press('quick-pip',quick);
    for(const id of ['opening','closing','side','costs'])$(id).closest('label').hidden=quick;
-   for(const id of ['move','step-unit'])$(id).closest('label').hidden=!quick;
-   for(const id of ['profit','move-50'])$(id).parentElement.style.display=quick?'flex':'none';
+   $('move').closest('label').hidden=!quick;
    $('pip-info').hidden=!quick;
    $('pip-size').closest('label').hidden=!quick||!contracts.has($('pair').value);
    $('tv-price').style.display=quick?'none':'';
    if(!quick)$('formula').textContent=priceFormula;
   }
   let priceFormula;
-  direction(false);
-  for(const n of [50,100,500])$('move-'+n).onclick=()=>{$('move').value=String(n);forexOutput()};
-  for(const id of ['profit','loss'])$(id).onclick=()=>{direction(id==='loss');forexOutput()};
   for(const id of ['prices','quick-pip'])$(id).onclick=()=>{switchView(id==='quick-pip');forexOutput()};
   const fxFormula=$('formula').textContent;
   function configure(){
@@ -242,6 +231,10 @@
    if(!spec){$('formula').textContent=fxFormula;return}
    size.closest('label').firstChild.textContent=spec.unit==='oz'?t('Troy ounces per lot','Once troy per lotto'):spec.unit==='bbl'?t('Barrels per lot','Barili per lotto'):spec.currency+t(' per point per lot',' per punto per lotto');
    $('formula').textContent=t('Net result = signed price change × lots × contract multiplier − costs. The multiplier is an example. Check your broker’s contract before calculating.','Risultato netto = variazione di prezzo con segno × lotti × moltiplicatore − costi. Il moltiplicatore è un esempio. Verifica le condizioni del contratto con il broker.');
+  }
+  if(dedicated&&pairs.includes(params.get('pair'))){
+   $('pair').value=params.get('pair');
+   document.querySelector('[data-language]').search='?pair='+$('pair').value;
   }
   configure();
   priceFormula=$('formula').textContent;
@@ -380,6 +373,19 @@
  }
  function refresh(){
   if(dedicated)return output();
+  const international=$('global-rates');
+  if(international){
+   international.innerHTML=MarketData.fx.map(k=>{
+    const {date,v}=stats(k);
+    if(!Number.isFinite(v)||v<=0||!date)return '';
+    const base=k.slice(0,3).toUpperCase(),quote=k.slice(3).toUpperCase();
+    const stamp=stamps(k);
+    const clock=stamp.includes(' · ')?' · '+stamp.split(' · ').pop():'';
+    return '<a class="rate" style="grid-template-columns:1fr auto;min-height:58px" href="forex-calculator.html?pair='+k+'">'+
+     '<span>'+base+'/'+quote+'<small>'+date+clock+'</small></span>'+
+     '<b>'+renderNumber(v,6)+'<small>'+quote+' / '+base+' ↗</small></b></a>';
+   }).join('')||t('No quotes available.','Quotazioni non disponibili.');
+  }
   $('presets').innerHTML=[...foreign,'gold'].map(k=>{
    const {v,chg}=stats(k);
    return '<button type="button" class="rate" data-preset="'+k+'">'+mark(k)+'<span>'+names[k][0]+(k==='gold'?' / g':'')+'<small>'+stamps(k)+'</small></span>'+spark(k,false)+'<b>'+format(v/10)+'<small class="'+(chg<0?'loss':'gain')+'">'+percent(chg)+'</small></b></button>';
