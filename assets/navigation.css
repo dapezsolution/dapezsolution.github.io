@@ -64,3 +64,13 @@ html:has(#nav[open]) {overflow:hidden}
 #nav nav [aria-current]::after {content:none}
 #nav .ds-cap button {width:44px}
 #nav .ds-sheet {box-sizing:border-box}
+#nav .ds-markets summary {
+  justify-content:space-between;padding:9px 12px;font:inherit;
+  line-height:1.35;min-height:44px;height:auto;scroll-margin-bottom:90px;
+}
+#nav .ds-markets summary::after {
+  content:"";width:8px;height:8px;border:solid var(--gold);
+  border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 4px;
+}
+#nav .ds-markets[open] summary::after {transform:rotate(225deg);margin-block:4px 0}
+#nav .ds-markets:has([aria-current]) summary {color:#f4ce88}

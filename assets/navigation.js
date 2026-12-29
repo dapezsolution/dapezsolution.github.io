@@ -1,7 +1,7 @@
 (() => {
   const top = document.querySelector('.ds-top');
   const open = top.querySelector('#hamb'), panel = top.querySelector('dialog');
-  const locales = top.querySelectorAll('details');
+  const locales = top.querySelectorAll('.ds-locale');
   const original = top.querySelector('[data-language]');
   const mirror = top.querySelector('[data-mirror]');
   const sync = () => { mirror.href = original.href; };
@@ -15,7 +15,9 @@
   // Some market pages still register legacy click handlers on #hamb.
   open.addEventListener('click', e => {
     e.stopImmediatePropagation();
+    panel.querySelector('.ds-markets').open = false;
     panel.showModal();
+    panel.scrollTop = 0;
     open.setAttribute('aria-expanded','true');
   }, true);
   panel.querySelector('button').onclick = () => panel.close();
@@ -29,7 +31,7 @@
   });
   top.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
-      const item = top.querySelector('details[open]');
+      const item = top.querySelector('.ds-locale[open]');
       if (!item && !panel.open) return;
       e.preventDefault();
       e.stopPropagation();

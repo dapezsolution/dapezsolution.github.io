@@ -6,10 +6,10 @@ from urllib.parse import urlsplit
 ROOT=Path(__file__).resolve().parents[1]
 GLOBE='<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M2 12h20"/></svg>'
 LINKS=[
- ('markets','Markets','Mercati'),('calculator','Calculator','Calcolatore'),
+ ('markets','Market overview','Panoramica dei mercati'),('calculator','Calculator','Calcolatore'),
  ('forex-calculator','Forex','Forex'),('economic-calendar','Economic calendar','Calendario economico'),
  ('history','Market history','Dati storici'),('tse','Tehran Stock Exchange','Borsa di Teheran'),
- ('daily','Daily log','Diario di mercato'),('news','News','Notizie'),
+ ('daily','Daily log','Diario di mercato'),('news','News','Notizie economiche iraniane'),
  ('research','Reports','Rapporti'),('articles','Articles','Articoli'),('services','Services','Servizi'),
  ('about','About','Chi sono'),('contact','Contact','Contatti'),('newsletter','Newsletter','Newsletter'),
  ('methodology','Methodology','Metodologia'),('legal','Legal &amp; privacy','Note legali e privacy')]
@@ -45,7 +45,11 @@ def render(page,html):
     <div class="ds-sheet">
       <div class="ds-cap"><strong id="ds-title">{menu}</strong><button type="button" autofocus aria-label="{t("Close menu","Chiudi menù")}">×</button></div>
       <nav aria-label="{t("Main","Principale")}">
-        {links[0]}<div class="ds-tools">{''.join(links[1:8])}</div>
+        <details class="ds-markets">
+          <summary>{t('Markets','Mercati')}</summary>
+          <div class="ds-tools">{''.join(links[:7])}</div>
+        </details>
+        {links[7]}
         {''.join(links[8:14])}
         <div class="ds-tools">{''.join(links[14:])}</div>
       </nav>
