@@ -65,7 +65,8 @@ def report_close(root, today):
     log=(root/'daily.html').read_text(encoding='utf-8')
     pattern=r'<tr>\s*<td>\s*<a href="reports/tse-(\d{4}-\d\d-\d\d)\.html">[^<]+</a>[^<]*<br>\s*<small>[^<]+</small></td>\s*<td class="num">([\d,]+(?:\.\d+)?)</td>'
     rows=re.findall(pattern,log)
-    if not rows:
+    dates=re.findall(r'href="reports/tse-(\d{4}-\d\d-\d\d)\.html"',log)
+    if not rows or not dates or max(dates)!=max(d for d,_ in rows):
         raise ValueError('No dated closing report')
     day=max(d for d,_ in rows)
     if date.fromisoformat(day)>today or sum(d==day for d,_ in rows)!=1:
@@ -77,6 +78,11 @@ def report_close(root, today):
             or '<th scope="col">Close</th>' not in report or cells!=[raw]
             or not re.fullmatch(r'[1-9]\d{0,2}(?:,\d{3}){2,3}(?:\.\d{1,2})?',raw)):
         raise ValueError('Unconfirmed TEDPIX close')
+    italian=(root/'reports'/f'tse-{day}-it.html').read_text(encoding='utf-8')
+    localized=re.findall(r'<tr>\s*<th scope="row">TEDPIX</th>\s*<td>([^<]+)</td>',italian)
+    if (f'<time datetime="{day}">' not in italian or '<th scope="col">Chiusura</th>' not in italian
+            or localized!=[raw.translate(str.maketrans(',.','.,'))]):
+        raise ValueError('Italian close does not match')
     return day,number(raw)
 
 def update_index(previous, root, now):
@@ -89,6 +95,9 @@ def update_index(previous, root, now):
                 raise ValueError('Older or conflicting close')
         else:
             saved[day]=value
+        if meta.get('session')==day and meta.get('source')=='dapez' and meta.get('read'):
+            meta.pop('stale',None)
+            return sorted(saved.items()),meta
         meta={'session':day,'source':'dapez','read':now.isoformat(timespec='seconds')}
         # Link the editorial comparison without syndicating third-party tables.
         report=(root/'reports'/f'tse-{day}.html').read_text(encoding='utf-8')

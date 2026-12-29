@@ -61,9 +61,10 @@ function tedInfo(){
  const report=meta?.session===session && meta.source==='dapez' && Number.isFinite(read);
  const now=Date.now(), localNow=new Date(now+3.5*3600000);
  const cutoff=new Date(localNow);
- if(cutoff.getUTCHours()<17)cutoff.setUTCDate(cutoff.getUTCDate()-1);
+ // Expect the daily report at 14:15 Tehran, Saturday through Wednesday.
+ if(cutoff.getUTCHours()*60+cutoff.getUTCMinutes()<855)cutoff.setUTCDate(cutoff.getUTCDate()-1);
  while([4,5].includes(cutoff.getUTCDay()))cutoff.setUTCDate(cutoff.getUTCDate()-1);
- const stale=indexOffline||!report||meta.stale||session<cutoff.toISOString().slice(0,10)||Math.abs(now-read)>2*3600000;
+ const stale=indexOffline||!report||meta.stale||session<cutoff.toISOString().slice(0,10)||read>now+600000;
  const name=report?'DapezSolution':'Hamed Saghafi';
  const url=report?'/reports/tse-'+session+(it?'-it':'')+'.html':indexSource;
  const checked=report?t('Read ','Lettura ')+dateFmt(meta.read,true)+' '+new Date(read).toISOString().slice(11,16)+' UTC':'';
@@ -162,7 +163,7 @@ async function readSnapshot(base){
   const combined=new Map([...daily.ted,...next.ted]);
   next.ted=[...combined].sort(([a],[b])=>a.localeCompare(b));
  }
- if(data&&(next.ted.at(-1)[0]<data.ted.at(-1)[0]||(next.ted.at(-1)[0]===data.ted.at(-1)[0]&&data.ted_meta?.read&&!(Date.parse(next.ted_meta?.read)>=Date.parse(data.ted_meta.read))))){
+ if(data&&(next.ted.at(-1)[0]<data.ted.at(-1)[0]||(next.ted.at(-1)[0]===data.ted.at(-1)[0]&&data.ted_meta?.read&&!data.ted_meta.stale&&!(Date.parse(next.ted_meta?.read)>=Date.parse(data.ted_meta.read))))){
   next.ted=data.ted;
   next.ted_meta={...data.ted_meta,stale:true};
  }
@@ -188,8 +189,8 @@ async function recoverClose(snapshot){
  const text=await report.text();
  const matches=[...text.matchAll(/<tr>\s*<th scope="row">TEDPIX<\/th>\s*<td>([\d,.]+)<\/td>/g)];
  if(!text.includes('Market close · <time datetime="'+session+'">')||!text.includes('<th scope="col">Close</th>')||matches.length!==1||Number(matches[0][1].replaceAll(',',''))!==value)return;
- if(data!==snapshot||!indexOffline)return;
- snapshot.ted.push(...missing);
+ if(data!==snapshot)return;
+ snapshot.ted.push([session,value]);
  snapshot.ted_meta={session,source:'dapez',read:new Date().toISOString(),stale:true};
  indexCredit();
  render();
@@ -206,10 +207,10 @@ async function loadData(){
    if(!hosted||data)throw err;
    await readSnapshot(folder);
    status(false);
-   recoverClose(data).catch(()=>{});
   }
   indexCredit();
   render();
+  if(tedInfo().stale)recoverClose(data).catch(()=>{});
  }catch(e){
   status(false);
   if(data&&!indexOffline){
@@ -217,6 +218,7 @@ async function loadData(){
    indexCredit();
    render();
   }
+  if(data)recoverClose(data).catch(()=>{});
   console.warn('Market dashboard',e.message);
  }finally{
   fetching=false;
