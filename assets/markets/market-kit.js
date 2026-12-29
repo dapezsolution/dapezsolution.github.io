@@ -190,7 +190,7 @@ async function recoverClose(snapshot){
  const matches=[...text.matchAll(/<tr>\s*<th scope="row">TEDPIX<\/th>\s*<td>([\d,.]+)<\/td>/g)];
  if(!text.includes('Market close · <time datetime="'+session+'">')||!text.includes('<th scope="col">Close</th>')||matches.length!==1||Number(matches[0][1].replaceAll(',',''))!==value)return;
  if(data!==snapshot)return;
- snapshot.ted.push([session,value]);
+ snapshot.ted.push(...missing);
  snapshot.ted_meta={session,source:'dapez',read:new Date().toISOString(),stale:true};
  indexCredit();
  render();
