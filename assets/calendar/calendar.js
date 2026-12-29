@@ -8,7 +8,7 @@
   const title = t('Economic calendar', 'Calendario economico');
   const url = 'economic-calendar.html';
   const zones = {'Asia/Tehran':t('Tehran','Teheran'), 'Europe/Rome':t('Rome','Roma'),
-    'Europe/London':t('London','Londra'), 'America/New_York':'New York', 'Asia/Tokyo':'Tokyo', UTC:'UTC'};
+    'Europe/London':t('London','Londra'), 'America/New_York':'New York', 'Asia/Tokyo':'Tokyo', 'Australia/Sydney':'Sydney', UTC:'UTC'};
   const countries = {
     IRR:['IR','Iran'], USD:['US',t('United States','Stati Uniti')], EUR:['EU',t('Euro area / EU','Area euro / UE')],
     GBP:['GB',t('United Kingdom','Regno Unito')], JPY:['JP',t('Japan','Giappone')]
@@ -87,7 +87,7 @@
   function prefs(){
     try {return {...defaults,...JSON.parse(localStorage.getItem(storage))};}catch{return {...defaults};}
   }
-  let state=prefs(), settings={}, data, fetching=false, failed=false, display=false, focusDay='', currency='', level=0, range='week', group='all', expanded='', lastDay, lastEvent, onlyUpcoming=false;
+  let state=prefs(), settings={}, data, fetching=false, failed=false, display=false, focusDay='', currency='', level=0, range=full?'week':'today', group='all', expanded='', lastDay, lastEvent, onlyUpcoming=false;
   const zone=()=>zones[state.zone]?state.zone:defaults.zone;
   const format=(when,opt,tz=zone())=>new Intl.DateTimeFormat(locale,{timeZone:tz,...opt}).format(new Date(when));
   const day=(d=Date.now())=>new Intl.DateTimeFormat('sv-SE',{timeZone:zone()}).format(new Date(d));
@@ -101,6 +101,11 @@
   function windowDates(){
     const today=day(), monday=plus(today,-((new Date(today).getUTCDay()+6)%7));
     if(range==='all')return [null,null];
+    if(range==='month'){
+      const end=new Date(focusDay);
+      end.setUTCMonth(end.getUTCMonth()+1,0);
+      return [focusDay,end.toISOString().slice(0,10)];
+    }
     const first={today,tomorrow:plus(today,1),week:monday,next:plus(monday,7),custom:focusDay}[range];
     return [first,plus(first,['week','next'].includes(range)?6:0)];
   }
@@ -175,22 +180,31 @@
     let last='';
     return '<div class="ec-table">'+(!home?'<div class="ec-grid ec-head"><span>'+t('Time','Ora')+'</span><span>'+t('Currency','Valuta')+'</span><span>'+t('Impact','Impatto')+'</span><span>'+t('Event','Evento')+'</span>'+Object.values(strings).map(x=>'<span>'+x+'</span>').join('')+'<span></span></div>':'')+
     list.map(e=>{
-      const sep=full&&last!==e.date?'<div class="ec-day">'+dated(e.date,{weekday:'long',month:'long'})+(e.date===day()?'<b>'+dates.today+'</b>':'')+'</div>':'';
+      const sep=(full||range==='month')&&last!==e.date?'<div class="ec-day">'+dated(e.date,{weekday:'long',month:'long'})+(e.date===day()?'<b>'+dates.today+'</b>':'')+'</div>':'';
       last=e.date;
       return sep+row(e,e===next);
     }).join('')+'</div>';
+  }
+  function monthSelect(){
+    const available=new Set((data?.events||[]).filter(e=>Object.hasOwn(types,e.kind))
+      .map(e=>(e.at.length>10?day(e.at):e.at).slice(0,7)));
+    const options={'':full?t('Choose month','Scegli mese'):dates.today};
+    for(const key of [...available].sort()){
+      options[key]=format(key+'-01',{month:'long',year:'numeric'},'UTC');
+    }
+    const value=range==='month'?focusDay.slice(0,7):'';
+    if(value&&!available.has(value))options[value]=value+' · '+t('No events','Nessun evento');
+    return select('month',t('Month and year','Mese e anno'),options,value);
   }
   function controls() {
     const countryOptions={'':t('Country / currency','Paese / valuta')};
     for(const [code,[,name]] of Object.entries(countries))countryOptions[code]=name+' · '+code;
     const filters=select('currency',countryOptions[''],countryOptions,currency)+select('level',t('Impact','Impatto'),[t('Impact','Impatto'),...impact.slice(1)],level);
     const [first,end]=windowDates();
-    const crossesYear=first&&end.slice(0,4)!==first.slice(0,4);
-    let rangeName=first?dated(first,crossesYear?{year:'numeric'}:{})+(end!==first?' – '+dated(end,{year:'numeric'}):' · '+first.slice(0,4)):dates.all;
-    return '<div class="ec-filters">'+segment('range',dates,range)+'<div class="ec-pick">'+
-      button('prev',t('Previous day','Giorno precedente'),icon('prev'))+
-      '<label>'+icon('date')+rangeName+'<input aria-label="'+t('Select date','Scegli data')+'" type="date" value="'+(first||day())+'"></label>'+
-      button('next',t('Next day','Giorno successivo'),icon('next'))+'</div></div>'+
+    const caption=first?dated(first,{year:'numeric'})+(end!==first?' – '+dated(end,{year:'numeric'}):''):dates.all;
+    return '<div class="ec-filters">'+segment('range',dates,range)+'<div class="ec-pick">'+monthSelect()+
+      '<label>'+icon('date')+t('Day','Giorno')+'<input aria-label="'+t('Select date','Scegli data')+'" type="date" value="'+(first||day())+'"></label></div></div>'+
+      '<p class="ec-meta">'+caption+'</p>'+
       '<div class="ec-filters">'+segment('group',groups,group)+filters+
       '<label class="ec-only"><input type="checkbox" data-select="upcoming" '+(onlyUpcoming?'checked':'')+'>'+t('Upcoming only','Solo futuri')+'</label>'+
       '<div class="ec-legend">'+impact.map((v,n)=>n?bars(n)+v:'').join('')+'</div></div>';
@@ -241,7 +255,7 @@
     }
     const today=day(), [from,to]=windowDates();
     const all=events();
-    const list=home?all.filter(e=>!e.past).slice(0,5):all.filter(e=>full?(!from||e.date>=from&&e.date<=to):e.date===today);
+    const list=home?all.filter(e=>!e.past).slice(0,5):all.filter(e=>!from||e.date>=from&&e.date<=to);
     const next=list.find(e=>!e.past&&e.fixed);
     lastDay=today;
     lastEvent=all.find(e=>!e.past&&e.fixed)?.at;
@@ -250,8 +264,10 @@
     const updated=stamp?t('Checked ','Verificato ')+stamp+' · '+zones[zone()]:'';
     root.innerHTML='<div class="ec-shell"><div class="ec-top"><div>'+
       (full?'<p class="ec-kicker">'+t('Iran & global markets','Iran e mercati globali')+'</p><h1>'+title+'</h1>':
-      '<h2><a href="'+url+'">'+title+'</a></h2><p>'+label+(home?'':' · '+dated(today))+'</p>')+'</div>'+
-      '<div class="ec-tools">'+(!full?segment('group',groups,group):'')+zoneSelect()+
+      '<h2><a href="'+url+'">'+title+'</a></h2><p>'+(range==='month'?format(focusDay,{month:'long',year:'numeric'},'UTC'):label+(home?'':' · '+dated(today)))+'</p>')+'</div>'+
+      '<div class="ec-tools">'+(!full?segment('group',groups,group):'')+
+      (mode==='markets'&&data?monthSelect():'')+
+      (sharedZone?'<a class="ec-meta" href="#sessions">'+zones[zone()]+' ↑</a>':zoneSelect())+
       (settings.automatic===false?'':toggle('auto',t('Auto refresh','Auto')))+
       button('refresh',t('Refresh now','Aggiorna ora'),icon('refresh'),fetching?'disabled':'')+
       button('options',t('Display settings','Opzioni di visualizzazione'),icon('options'),'aria-expanded="'+display+'"')+
@@ -292,11 +308,6 @@
     if(action==='group'){group=k;currency='';if(k!=='all'&&!state[k]){state[k]=true;persist();}}
     if(action==='range')range=k;
     if(action==='reset'){reset();range='all';state.iran=state.global=true;persist();}
-    if(action==='prev'||action==='next'){
-      const days=windowDates();
-      focusDay=action==='prev'?plus(days[0]||day(),-1):plus(days[1]||day(),1);
-      range='custom';
-    }
     if(action==='toggle'){
       state[k]=!state[k];persist();
       if(k==='iran'||k==='global')reset();
@@ -306,6 +317,10 @@
     render();
   });
   root.addEventListener('change',({target:el})=>{
+    if(el.dataset.select==='month'){
+      focusDay=el.value?el.value+'-01':'';
+      range=el.value?'month':full?'week':'today';
+    }
     if(el.type==='date'&&el.value){focusDay=el.value;range='custom';}
     if(el.dataset.select==='zone'){state.zone=el.value;persist();}
     if(el.dataset.select==='currency'){currency=el.value;group='all';if(currency){state[currency==='IRR'?'iran':'global']=true;persist();}}
@@ -314,7 +329,20 @@
     render();
   });
   function persist(){try{localStorage.setItem(storage,JSON.stringify(state));}catch{}}
-  window.addEventListener('storage',e=>{if(e.key===storage){state=prefs();render();}});
+  const sharedZone=mode==='markets'&&document.querySelector('.world-time');
+  function restoreZone(){
+    if(sharedZone)window.dispatchEvent(new CustomEvent('dapez:restore-zone',{detail:zone()}));
+  }
+  if(sharedZone){
+    restoreZone();
+    window.addEventListener('dapez:zone',({detail})=>{
+      if(!Object.hasOwn(zones,detail))return;
+      state.zone=detail;
+      persist();
+      render();
+    });
+  }
+  window.addEventListener('storage',e=>{if(e.key===storage){state=prefs();restoreZone();render();}});
   const hosted=['dapezsolutions.com','www.dapezsolutions.com','dapezsolution.github.io'].includes(location.hostname);
   const remote='https://raw.githubusercontent.com/dapezsolution/dapezsolution.github.io/calendar-data/events.json';
   async function get(path){
