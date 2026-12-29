@@ -17,6 +17,13 @@
 .ds-strip:not(:has([data-tape="global"][aria-pressed="true"])) + .gtape {display:none}
 #global-tape .gtape-credit {position:static;text-align:right;padding:2px 12px 5px;font-size:11px}
 #global-tape .gtape-credit a {color:#b7c8ec}
+.rates-switch{position:relative;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px 3px}
+.rates-switch>input{position:absolute;width:1px;height:1px;opacity:0}
+.rates-switch>label{display:flex;align-items:center;justify-content:center;padding:6px 3px;min-height:44px;text-align:center;cursor:pointer;background:#eef3f8;color:#193c60;border-radius:7px;font:600 14px/1.2 var(--body,system-ui)}
+.rates-switch>input:checked+label{color:white;background:#143d63}
+.rates-switch>input:focus-visible+label{outline:2px solid #b47920;outline-offset:2px}
+.rates-switch>div{grid-column:1/-1;min-width:0;display:none}
+#rates-local:checked~#local-panel,#rates-world:checked~#world-panel{display:block}
 </style>
 
 
@@ -127,11 +134,15 @@
    </form>
   </section>
   <section class="panel quick">
-   <div class="panel-title"><h2>Cambi a Teheran</h2><small>Toman</small></div>
-   <div id="presets"></div>
-   <div class="panel-title" style="margin-top:20px"><h2>Valute internazionali</h2></div>
+   <div class="rates-switch" role="radiogroup" aria-label="Tassi di cambio">
+    <input id="rates-local" type="radio" name="rates-view" aria-controls="local-panel" checked><label for="rates-local">Cambi a Teheran</label>
+    <input id="rates-world" type="radio" name="rates-view" aria-controls="world-panel"><label for="rates-world">Valute internazionali</label>
+    <div id="local-panel"><small>Toman</small><div id="presets"></div></div>
+    <div id="world-panel">
    <small>Prezzi lettera indicativi · TGJU · ora di Teheran · possibili ritardi</small>
    <div id="global-rates"><p>Quotazioni non disponibili.</p></div>
+    </div>
+   </div>
    <a class="all-link" href="markets.html">Vedi tutti i mercati →</a>
   </section>
  </div>
