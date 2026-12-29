@@ -1,9 +1,12 @@
 """Regenerate static, crawlable navigation after pairing new translations."""
 from pathlib import Path
 import re
+from hashlib import sha256
 from urllib.parse import urlsplit
 
 ROOT=Path(__file__).resolve().parents[1]
+VERSIONS={name:sha256((ROOT/'assets'/name).read_bytes()).hexdigest()[:12]
+          for name in ('navigation.css','navigation.js')}
 GLOBE='<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M2 12h20"/></svg>'
 LINKS=[
  ('markets','Market overview','Panoramica dei mercati'),('calculator','Calculator','Calcolatore'),
@@ -65,6 +68,9 @@ def render(page,html):
     assert n,page
     if '/assets/navigation.css' not in html:
         html=html.replace('</head>','<link rel="stylesheet" href="/assets/navigation.css">\n<script defer src="/assets/navigation.js"></script>\n</head>',1)
+    for name,version in VERSIONS.items():
+        html=re.sub(r'/assets/'+re.escape(name)+r'(?:\?v=[\w.-]+)?(?=")',
+                    f'/assets/{name}?v={version}',html)
     html=re.sub(r'<a class="ds-sub"[^>]*>.*?</a>','',html)
     sub=f'<a class="ds-sub" href="{cta}">{t("Subscribe","Iscriviti")}</a>'
     html,n=re.subn(r'(<footer\b.*?<div class="soc">.*?)</div>',lambda m:m[1]+sub+'</div>',html,count=1,flags=re.S)
