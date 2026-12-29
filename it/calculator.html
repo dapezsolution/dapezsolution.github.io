@@ -32,12 +32,23 @@
 .rates-switch>input:focus-visible+label{outline:2px solid #b47920;outline-offset:2px}
 .rates-switch>div{grid-column:1/-1;min-width:0;display:none}
 #rates-local:checked~#local-panel,#rates-world:checked~#world-panel{display:block}
+#global-rates .international-row{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center}
+#global-rates [data-favorite]{display:grid;place-items:center;background:transparent;border:0;padding:0;width:36px;height:44px;color:var(--muted);font:23px/1 sans-serif;cursor:pointer}
+#global-rates [data-favorite][aria-pressed=true]{color:#af7917}
+#global-rates [data-favorite]:focus-visible{outline:2px solid #b47920;outline-offset:-2px}
+#global-rates{position:relative;height:300px;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;scrollbar-color:#637e96 #e7edf3}
+#global-rates::-webkit-scrollbar{width:13px}
+#global-rates::-webkit-scrollbar-track{background:#e7edf3}
+#global-rates::-webkit-scrollbar-thumb{background:#637e96;border:2px solid #e7edf3;border-radius:8px}
+#global-rates:focus-visible,#global-rates a:focus-visible{outline:2px solid #b47920;outline-offset:-2px}
+#global-rates a>*{min-width:0}
+
 </style>
 
 
 <script src="../assets/markets/market-kit.js" defer></script>
 <script src="../assets/markets/ticker.js?v=fx1" defer></script>
-<script src="../assets/markets/calculator.js?v=groups1" defer></script>
+<script src="../assets/markets/calculator.js?v=f460dcd96a36" defer></script>
 <link rel="stylesheet" href="../assets/markets/tools.css">
 <link rel="stylesheet" href="../assets/markets/tool-frame.css">
 <script src="../assets/markets/tools.js" defer></script>
@@ -222,7 +233,8 @@
     <div id="local-panel"><small>Toman</small><div id="presets"></div></div>
     <div id="world-panel">
      <select id="rate-group" aria-label="Categoria strumenti" style="width:100%;min-height:40px;border:1px solid var(--line);border-radius:7px;background:white;color:#15334c;font:inherit;padding:6px 10px">
-      <option value="fx">Valute</option>
+      <option value="favorites">Preferiti</option>
+      <option selected value="fx">Valute</option>
       <option value="indices">Indici</option>
       <option value="bonds">Obbligazioni</option>
       <option value="metals">Metalli</option>
@@ -230,7 +242,7 @@
       <option value="crypto">Criptovalute</option>
      </select>
      <small id="rate-source" style="display:block;margin:8px 0"></small>
-   <div id="global-rates"><p>Quotazioni non disponibili.</p></div>
+   <div id="global-rates" role="region" tabindex="0" aria-label="Quotazioni internazionali"><p>Quotazioni non disponibili.</p></div>
     </div>
    </div>
    <a class="all-link" href="markets.html">Vedi tutti i mercati →</a>

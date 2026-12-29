@@ -372,15 +372,24 @@
   }
   output();
  }
+ const favoriteKey='dapez.international.favorites.v1';
+ let favorites=new Set(), memoryOnly=false, lastRates=null;
+ function readFavorites(){
+  if(memoryOnly)return;
+  try{
+   const ids=JSON.parse(localStorage.getItem(favoriteKey)||'[]');
+   if(Array.isArray(ids))favorites=new Set(ids.filter(id=>typeof id==='string'));
+  }catch{memoryOnly=true;}
+ }
  function internationalRates(){
   const group=$('rate-group');
   if(!group)return;
-  const kind=group.value;
-  const chart=kind==='bonds'||kind==='crypto';
-  const note=kind==='bonds'?t('US Treasury yields (%) · TradingView charts only','Rendimenti Treasury USA (%) · solo grafici TradingView'):
-   kind==='crypto'?t('BTC reference · TGJU · Tehran time. TradingView charts only.','BTC indicativo · TGJU · ora di Teheran. Solo grafici TradingView.'):
+  const selected=group.value;
+  const note=selected==='favorites'?t('Indicative quotes · Tehran time where shown · links marked Chart open TradingView.','Quotazioni indicative · ora di Teheran se indicata · Grafico apre TradingView.'):
+   selected==='bonds'?t('US Treasury yields (%) · TradingView charts only','Rendimenti Treasury USA (%) · solo grafici TradingView'):
+   selected==='crypto'?t('BTC reference · TGJU · Tehran time. TradingView charts only.','BTC indicativo · TGJU · ora di Teheran. Solo grafici TradingView.'):
    t('Indicative TGJU quotes · Tehran time where available · may be delayed','Quotazioni indicative TGJU · ora di Teheran se disponibile · possibili ritardi');
-  $('rate-source').textContent=note;
+  $('rate-source').textContent=note+(memoryOnly?t(' · Favorites only on this page',' · Preferiti solo in questa pagina'):'');
   const groups={
    fx:[...MarketData.fx,...manual].map(id=>[id,id.slice(0,3).toUpperCase()+'/'+id.slice(3).toUpperCase()+(id==='usdcnh'?' · Offshore':'')]),
    indices:instruments.slice(2).flatMap(([,rows])=>rows),
@@ -389,7 +398,12 @@
    crypto:[['btc','BTC/USD'],['eth','ETH/USD']]
   };
   const missing=t('Quote unavailable','Prezzo non disponibile');
-  const html=groups[kind].map(([id,label])=>{
+  const rows=Object.entries(groups).flatMap(([kind,list])=>
+   list.map(([id,label])=>({id,label,kind,saved:favorites.has(id)})))
+   .filter(row=>selected==='favorites'?row.saved:row.kind===selected)
+   .sort((a,b)=>Number(b.saved)-Number(a.saved));
+  const html=rows.map(({id,label,kind,saved})=>{
+   const chart=kind==='bonds'||kind==='crypto';
    const spec=contracts.get(id);
    let price,stamp;
    if(tvSymbols[id]){
@@ -405,11 +419,32 @@
     kind==='crypto'?'USD / '+id.toUpperCase():id.slice(3).toUpperCase()+' / '+id.slice(0,3).toUpperCase();
    const symbol=kind==='crypto'?id.toUpperCase()+'USD':id;
    const href=chart?'https://www.tradingview.com/symbols/'+symbol+'/':'forex-calculator.html?pair='+id;
-   return '<a class="rate" style="grid-template-columns:minmax(0,1fr) auto;min-height:60px;overflow-wrap:anywhere" href="'+href+'"'+(chart?' target="_blank" rel="noopener"':'')+'>'+
+   const star='<button type="button" data-favorite="'+id+'" aria-pressed="'+saved+'" aria-label="'+t('Favorite: ','Preferito: ')+label+'"><span aria-hidden="true">'+(saved?'★':'☆')+'</span></button>';
+   return '<div class="international-row">'+star+'<a class="rate" style="grid-template-columns:minmax(0,1fr) auto;min-height:60px;overflow-wrap:anywhere" href="'+href+'"'+(chart?' target="_blank" rel="noopener"':'')+'>'+
     '<span>'+label+'<small>'+(stamp||(kind==='bonds'?'TradingView':missing))+'</small></span>'+
-    '<b>'+(price?renderNumber(price,6):chart?t('Chart','Grafico'):'—')+'<small>'+unit+' ↗</small></b></a>';
+    '<b>'+(price?renderNumber(price,6):chart?t('Chart','Grafico'):'—')+'<small>'+unit+' ↗</small></b></a></div>';
   }).join('');
-  if($('global-rates').innerHTML!==html)$('global-rates').innerHTML=html;
+  const box=$('global-rates');
+  if(lastRates===html)return;
+  const active=document.activeElement;
+  const focused=box.contains(active)&&active.closest('.international-row');
+  const pos=box.scrollTop;
+  const index=focused?Array.from(box.children).indexOf(focused):-1;
+  const key=focused&&focused.firstElementChild.dataset.favorite;
+  lastRates=html;
+  box.innerHTML=html||'<p>'+t('Select a star in any category to add a favorite.','Seleziona una stella in una categoria per aggiungere un preferito.')+'</p>';
+  box.scrollTop=pos;
+  if(focused){
+   const match=Array.from(box.children).find(row=>row.firstElementChild?.dataset.favorite===key);
+   const row=match||box.children[Math.min(index,rows.length-1)];
+   const target=row?.querySelector(active.tagName)||box;
+   target.focus({preventScroll:true});
+   if(row){
+    if(row.offsetTop<box.scrollTop)box.scrollTop=row.offsetTop;
+    else if(row.offsetTop+row.offsetHeight>box.scrollTop+box.clientHeight)
+     box.scrollTop=row.offsetTop+row.offsetHeight-box.clientHeight;
+   }
+  }
  }
  function refresh(){
   if(dedicated)return output();
@@ -436,8 +471,23 @@
  setup(mode,valid('from','usd'),valid('to','toman'));
  if($('rate-group')){
   const group=$('rate-group');
-  group.onchange=internationalRates;
-  window.addEventListener('pageshow',internationalRates);
+  readFavorites();
+  const box=$('global-rates');
+  group.onchange=()=>{internationalRates();box.scrollTop=0;};
+  box.addEventListener('click',e=>{
+   const star=e.target.closest('button[data-favorite]');
+   if(!star)return;
+   const id=star.dataset.favorite;
+   if(favorites.has(id))favorites.delete(id);else favorites.add(id);
+   if(!memoryOnly){
+    try{localStorage.setItem(favoriteKey,JSON.stringify([...favorites]));}
+    catch{memoryOnly=true;}
+   }
+   internationalRates();
+  });
+  function restoreFavorites(){readFavorites();internationalRates();}
+  window.addEventListener('storage',e=>{if(e.key===favoriteKey||e.key===null)restoreFavorites();});
+  window.addEventListener('pageshow',restoreFavorites);
   internationalRates();
   loadReferences();
  }
