@@ -53,7 +53,7 @@
  });
  strip.addEventListener('keydown',event=>{
   const i=clocks.indexOf(event.target);
-  const next={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:clocks.length-1}[event.key];
+  const next={ArrowRight:i-1,ArrowLeft:i+1,Home:0,End:clocks.length-1}[event.key];
   if(next===undefined)return;
   event.preventDefault();
   clocks[Math.max(0,Math.min(clocks.length-1,next))].focus();

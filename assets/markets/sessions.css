@@ -47,7 +47,7 @@
  .session-line small{font-size:10px}
 }
 
-.world-time{direction:ltr;display:flex;max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;gap:3px;margin:12px 0;padding:4px;background:#edf3f7;border:1px solid #d6e1ea;border-radius:12px}
+.world-time{direction:ltr;display:flex;flex-direction:row-reverse;max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;gap:3px;margin:12px 0;padding:4px;background:#edf3f7;border:1px solid #d6e1ea;border-radius:12px}
 .world-time button{flex:1 0 96px;display:grid;justify-items:center;gap:2px;min-height:51px;padding:5px 8px;background:transparent;color:#183c5c;border:0;border-radius:8px;white-space:nowrap;font:600 13px/1.2 system-ui;cursor:pointer}
 .world-time b{font:700 17px/1.15 system-ui;font-variant-numeric:tabular-nums}
 .world-time button:hover{background:#d9e6ef}
@@ -55,5 +55,5 @@
 .world-time button:focus-visible{outline:3px solid #c17610;outline-offset:-3px}
 #sessions .panel-title small{font-size:13px;font-weight:600}
 @media(prefers-reduced-motion:reduce){.world-time,.world-time button{scroll-behavior:auto;transition:none}}
-.world-time button[data-city="UTC"]{position:relative;margin-inline-start:14px;flex-grow:0;flex-basis:76px}
-.world-time button[data-city="UTC"]::before{content:"";position:absolute;left:-9px;top:10%;height:80%;border-left:1px solid #9caebe}
+.world-time button[data-city="UTC"]{position:relative;margin-inline-end:14px;flex-grow:0;flex-basis:76px}
+.world-time button[data-city="UTC"]::before{content:"";position:absolute;right:-9px;top:10%;height:80%;border-right:1px solid #9caebe}
