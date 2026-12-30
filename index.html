@@ -46,6 +46,21 @@
 @keyframes fed-banner-shine{0%,100%{background-position:100% 0}50%{background-position:0 0}}
 @media(prefers-reduced-motion:reduce){.fed-update-banner{animation:none}}
 </style>
+<style>
+.site-alert .sa-ticker{overflow:hidden;white-space:nowrap}
+.sa-ticker-track{display:inline-flex;width:max-content;animation:market-ticker-scroll 25s linear infinite}
+.sa-ticker-track>span{padding-right:3rem}
+@keyframes market-ticker-scroll{to{transform:translateX(-50%)}}
+.sa-ticker:hover .sa-ticker-track,.sa-ticker:focus-visible .sa-ticker-track,.site-alert.ticker-paused .sa-ticker-track{animation-play-state:paused}
+.sa-pause{border:0;background:transparent;color:inherit;cursor:pointer;font-size:1rem;flex:none}
+@media(prefers-reduced-motion:reduce){.sa-ticker-track{animation:none}.site-alert .sa-ticker{white-space:normal}.sa-ticker-track>span+span,.sa-pause{display:none}}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+ var b=document.querySelector('.sa-pause'),a=document.getElementById('site-alert');
+ if(b&&a)b.addEventListener('click',function(){var p=a.classList.toggle('ticker-paused');b.setAttribute('aria-pressed',String(p));b.setAttribute('aria-label',p?'Resume scrolling':'Pause scrolling');b.textContent=p?'▶':'Ⅱ';});
+});
+</script>
 </head>
 <body>
 <header class="site-header ds-top">
@@ -134,7 +149,10 @@
 <div class="site-alert" id="site-alert" role="region" aria-label="New report" data-id="auto-2026-12-30">
   <div class="wrap">
     <span class="sa-tag">New report</span>
-    <a class="sa-link" href="reports/tse-2026-12-30.html">Record turnover in Tehran as the TEDPIX gives back nearly half its early gain <b>Read the report&nbsp;→</b></a>
+    <a class="sa-link sa-ticker" href="reports/tse-2026-12-30.html" aria-label="Record turnover in Tehran as the TEDPIX gives back nearly half its early gain. Read the report">
+      <span class="sa-ticker-track" aria-hidden="true"><span>Record turnover in Tehran as the TEDPIX gives back nearly half its early gain · Read the report →</span><span>Record turnover in Tehran as the TEDPIX gives back nearly half its early gain · Read the report →</span></span>
+    </a>
+    <button type="button" class="sa-pause" aria-label="Pause scrolling" aria-pressed="false">Ⅱ</button>
     <button type="button" class="sa-x" aria-label="Close">&times;</button>
   </div>
 </div>
