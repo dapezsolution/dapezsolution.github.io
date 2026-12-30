@@ -39,6 +39,13 @@
 <script defer src="assets/latest-reports.js"></script>
 <link rel="stylesheet" href="/assets/navigation.css?v=f30bbaccf69e">
 <script defer src="/assets/navigation.js?v=55643a152225"></script>
+<style>
+.fed-update-banner{display:block;position:relative;overflow:hidden;margin-top:16px;padding:12px 16px;border:1px solid #d6a536;border-radius:8px;background:linear-gradient(110deg,#fff1b8 20%,#ffe08a 42%,#fff7d5 50%,#ffe08a 58%,#fff1b8 80%);background-size:250% 100%;color:#503800;text-decoration:none;animation:fed-banner-shine 7s ease-in-out infinite}
+.fed-update-label{display:block;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px}
+.fed-update-banner:hover,.fed-update-banner:focus-visible{text-decoration:underline}
+@keyframes fed-banner-shine{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+@media(prefers-reduced-motion:reduce){.fed-update-banner{animation:none}}
+</style>
 </head>
 <body>
 <header class="site-header ds-top">
@@ -198,7 +205,10 @@
     <h2 id="market-heading">Record turnover in Tehran as the TEDPIX gives back nearly half its early gain</h2>
     <p class="lead-summary">The TEDPIX closed up 1.67% and the equal-weight index gained 0.77%. Net retail selling eased to 24 billion tomans, even as the number of sell queues more than doubled after 10:10.</p>
     <a class="news-more" href="reports/tse-2026-12-30.html">Read the analysis →</a>
-    <p><a class="news-more" href="https://www.federalreserve.gov/monetarypolicy/files/fomcminutes20261209.pdf" target="_blank" rel="noopener noreferrer">Federal Reserve · December 8–9 FOMC minutes (official PDF) →</a></p>
+    <a class="fed-update-banner" href="https://www.federalreserve.gov/monetarypolicy/files/fomcminutes20261209.pdf" target="_blank" rel="noopener noreferrer">
+      <span class="fed-update-label">Federal Reserve · FOMC</span>
+      <span>December 8–9 meeting minutes · Official PDF →</span>
+    </a>
   </aside>
 </div></div>
 
