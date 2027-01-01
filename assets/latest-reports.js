@@ -38,11 +38,7 @@
       if (value) panel.querySelector(selector).textContent=value;
     }
     panel.querySelector('.news-more').href=lead.href;
-    const alert=document.querySelector('#site-alert .sa-link');
-    if(alert){
-      alert.href=lead.href;
-      alert.firstChild.textContent=lead.querySelector('.report-title').textContent+' ';
-    }
+    // The three editorial headlines have their own links, independent of the lead.
   }
   show(list);
   fetch('research.html',{cache:'no-cache'}).then(r=>{

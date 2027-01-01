@@ -36,9 +36,34 @@
 <link rel="stylesheet" href="../assets/markets/forex.css">
 <link rel="stylesheet" href="../assets/calendar/calendar.css">
 <script defer src="../assets/calendar/calendar.js"></script>
-<script defer src="../assets/latest-reports.js?v=read1"></script>
+<script defer src="../assets/latest-reports.js?v=e9d80723fcdb"></script>
 <link rel="stylesheet" href="/assets/navigation.css?v=f30bbaccf69e">
 <script defer src="/assets/navigation.js?v=55643a152225"></script>
+<style>
+#site-alert .wrap{align-items:center;gap:8px;padding-block:4px}
+.sa-ticker{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
+.sa-ticker-track{display:flex;width:max-content;min-width:200%;animation:market-ticker-scroll 32s linear infinite}
+.sa-ticker-track>span{flex:1 0 auto;display:flex;align-items:center;justify-content:space-around}
+#site-alert .sa-link{display:block;flex:none;font-weight:600;padding:8px 4px}
+#site-alert .sa-link:focus-visible{outline:2px solid #141b2e;outline-offset:-2px}
+.sa-ticker-track>span::after,.sa-ticker-track a+a::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:#795415;margin:0 20px;vertical-align:middle}
+@keyframes market-ticker-scroll{to{transform:translateX(-50%)}}
+@media(hover:hover){.sa-ticker:hover .sa-ticker-track{animation-play-state:paused}}
+#site-alert.ticker-paused .sa-ticker-track{animation-play-state:paused}
+#site-alert button{border:0;background:transparent;color:inherit;cursor:pointer;font:inherit;font-weight:700;min-width:36px;min-height:38px;padding:0;flex:none}
+#site-alert .sa-x{font-size:1.35rem}
+.sa-pause::before{content:"";display:inline-block;box-sizing:border-box;width:10px;height:13px;border-inline:3px solid currentColor;vertical-align:middle}
+.sa-pause[aria-pressed="true"]::before{width:0;height:0;border:7px solid transparent;border-right:0;border-left:11px solid currentColor}
+#site-alert button:focus-visible{outline:2px solid currentColor}
+.sa-ticker:has(a:focus-visible) .sa-ticker-track{animation:none;width:auto;min-width:0}
+.sa-ticker:has(a:focus-visible) .sa-ticker-track>span{display:block;min-width:0;flex:1 1 100%;white-space:normal}
+.sa-ticker:has(a:focus-visible) .sa-ticker-track>span+span,.sa-ticker:has(a:focus-visible) .sa-ticker-track>span::after,.sa-ticker:has(a:focus-visible) a+a::before{display:none}
+@media(prefers-reduced-motion:reduce){
+  .sa-ticker-track{animation:none;width:auto;min-width:0}
+  .sa-ticker-track>span{display:block;min-width:0;flex:1 1 100%;white-space:normal}
+  .sa-ticker-track>span+span,.sa-ticker-track>span::after,.sa-ticker-track a+a::before,.sa-pause{display:none}
+}
+</style>
 </head>
 <body>
 <header class="site-header ds-top">
@@ -124,10 +149,16 @@
 })();</script>
   <noscript><style>.ds-top #hamb,#nav .ds-cap,#nav .ds-end{display:none}.site-header.ds-top{position:static}#nav:not([open]){display:block;position:static;width:100%;height:auto;box-shadow:none}</style></noscript>
 </header>
-<div class="site-alert" id="site-alert" role="region" aria-label="Nuovo rapporto" data-id="auto-2026-12-30">
+<div class="site-alert" id="site-alert" role="region" aria-label="Notizie in evidenza" data-id="tehran-fomc-h41-20261231-it">
   <div class="wrap">
-    <span class="sa-tag">Nuovo rapporto</span>
-    <a class="sa-link" href="../reports/tse-2026-12-30-it.html">Scambi record a Teheran, il TEDPIX cede quasi metà del rialzo iniziale <b>Leggi il rapporto&nbsp;→</b></a>
+    <span class="sa-tag">In evidenza</span>
+    <div class="sa-ticker">
+      <div class="sa-ticker-track">
+        <span><a class="sa-link" href="../reports/tse-2026-12-30-it.html">Scambi record a Teheran</a><a class="sa-link" href="https://www.federalreserve.gov/monetarypolicy/fomcminutes20261209.htm?release=20261230">La Federal Reserve pubblica i verbali di dicembre del FOMC</a><a class="sa-link" href="../reports/fed-balance-sheet-2026-12-31-it.html">Bilancio della Fed (H.4.1) · 31 dicembre 2026</a></span>
+        <span aria-hidden="true"><a class="sa-link" href="../reports/tse-2026-12-30-it.html" tabindex="-1">Scambi record a Teheran</a><a class="sa-link" href="https://www.federalreserve.gov/monetarypolicy/fomcminutes20261209.htm?release=20261230" tabindex="-1">La Federal Reserve pubblica i verbali di dicembre del FOMC</a><a class="sa-link" href="../reports/fed-balance-sheet-2026-12-31-it.html" tabindex="-1">Bilancio della Fed (H.4.1) · 31 dicembre 2026</a></span>
+      </div>
+    </div>
+    <button type="button" class="sa-pause" aria-label="Sospendi scorrimento" aria-pressed="false"></button>
     <button type="button" class="sa-x" aria-label="Chiudi">&times;</button>
   </div>
 </div>
@@ -143,6 +174,12 @@
 <script>
 (function () {
   var a = document.getElementById('site-alert'); if (!a) return;
+  var pause = a.querySelector('.sa-pause');
+  pause.addEventListener('click', function () {
+    var stopped = a.classList.toggle('ticker-paused');
+    pause.setAttribute('aria-pressed', String(stopped));
+    pause.setAttribute('aria-label', stopped ? 'Riprendi scorrimento' : 'Sospendi scorrimento');
+  });
   var k = 'alert-closed-' + a.getAttribute('data-id');
   try { if (localStorage.getItem(k)) a.hidden = true; } catch (e) {}
   a.querySelector('.sa-x').addEventListener('click', function () { a.hidden = true; try { localStorage.setItem(k, '1'); } catch (e) {} });
@@ -258,7 +295,13 @@
 <section id="latest-reports" class="band"><div class="wrap">
   <h2>Ultimi rapporti</h2>
   <p class="sub">Analisi documentate che citano solo settori, mai singole società.</p>
-  <div class="reports"><a class="report" data-k="daily" href="../reports/tse-2026-12-30-it.html">
+  <div class="reports"><a class="report" data-k="market" data-published="2027-01-01" href="../reports/fed-balance-sheet-2026-12-31-it.html">
+  <span class="report-meta"><span class="reading-meta">Federal Reserve · Rapporto settimanale &middot; <time datetime="2027-01-01">1° gennaio 2027</time></span> <span class="reading-time">3 min di lettura</span></span>
+  <span class="report-title">Bilancio Fed (H.4.1), riserve bancarie in calo di 51,8 miliardi di dollari</span>
+  <span class="report-desc">Le riserve bancarie sono scese tra il 23 e il 30 dicembre, ma la media settimanale è salita di 11,6 miliardi di dollari. Il saldo del Tesoro ha seguito il percorso inverso.</span>
+  <span class="report-cta">Leggi il rapporto</span>
+</a>
+<a class="report" data-k="daily" href="../reports/tse-2026-12-30-it.html">
   <span class="report-meta"><span class="reading-meta">Chiusura di mercato &middot; Mercoledì 30 dicembre 2026</span> <span class="reading-time">4 min di lettura</span></span>
   <span class="report-title">Scambi record a Teheran, il TEDPIX cede quasi metà del rialzo iniziale</span>
   <span class="report-desc">Il TEDPIX ha chiuso in rialzo dell’1,67% e l’indice equiponderato ha guadagnato lo 0,77%. Le vendite nette dei privati si sono ridotte a 24 miliardi di toman, mentre le code in vendita sono più che raddoppiate rispetto alle 10:10.</span>

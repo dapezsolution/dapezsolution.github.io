@@ -36,7 +36,7 @@
 <link rel="stylesheet" href="assets/markets/forex.css">
 <link rel="stylesheet" href="assets/calendar/calendar.css">
 <script defer src="assets/calendar/calendar.js"></script>
-<script defer src="assets/latest-reports.js?v=read1"></script>
+<script defer src="assets/latest-reports.js?v=e9d80723fcdb"></script>
 <link rel="stylesheet" href="/assets/navigation.css?v=f30bbaccf69e">
 <script defer src="/assets/navigation.js?v=55643a152225"></script>
 <style>
@@ -47,20 +47,30 @@
 @media(prefers-reduced-motion:reduce){.fed-update-banner{animation:none}}
 </style>
 <style>
-.site-alert .sa-ticker{overflow:hidden;white-space:nowrap}
-.sa-ticker-track{display:inline-flex;width:max-content;animation:market-ticker-scroll 25s linear infinite}
-.sa-ticker-track>span{padding-right:3rem}
+#site-alert .wrap{align-items:center;gap:8px;padding-block:4px}
+.sa-ticker{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
+.sa-ticker-track{display:flex;width:max-content;min-width:200%;animation:market-ticker-scroll 32s linear infinite}
+.sa-ticker-track>span{flex:1 0 auto;display:flex;align-items:center;justify-content:space-around}
+#site-alert .sa-link{display:block;flex:none;font-weight:600;padding:8px 4px}
+#site-alert .sa-link:focus-visible{outline:2px solid #141b2e;outline-offset:-2px}
+.sa-ticker-track>span::after,.sa-ticker-track a+a::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:#795415;margin:0 20px;vertical-align:middle}
 @keyframes market-ticker-scroll{to{transform:translateX(-50%)}}
-.sa-ticker:hover .sa-ticker-track,.sa-ticker:focus-visible .sa-ticker-track,.site-alert.ticker-paused .sa-ticker-track{animation-play-state:paused}
-.sa-pause{border:0;background:transparent;color:inherit;cursor:pointer;font-size:1rem;flex:none}
-@media(prefers-reduced-motion:reduce){.sa-ticker-track{animation:none}.site-alert .sa-ticker{white-space:normal}.sa-ticker-track>span+span,.sa-pause{display:none}}
+@media(hover:hover){.sa-ticker:hover .sa-ticker-track{animation-play-state:paused}}
+#site-alert.ticker-paused .sa-ticker-track{animation-play-state:paused}
+#site-alert button{border:0;background:transparent;color:inherit;cursor:pointer;font:inherit;font-weight:700;min-width:36px;min-height:38px;padding:0;flex:none}
+#site-alert .sa-x{font-size:1.35rem}
+.sa-pause::before{content:"";display:inline-block;box-sizing:border-box;width:10px;height:13px;border-inline:3px solid currentColor;vertical-align:middle}
+.sa-pause[aria-pressed="true"]::before{width:0;height:0;border:7px solid transparent;border-right:0;border-left:11px solid currentColor}
+#site-alert button:focus-visible{outline:2px solid currentColor}
+.sa-ticker:has(a:focus-visible) .sa-ticker-track{animation:none;width:auto;min-width:0}
+.sa-ticker:has(a:focus-visible) .sa-ticker-track>span{display:block;min-width:0;flex:1 1 100%;white-space:normal}
+.sa-ticker:has(a:focus-visible) .sa-ticker-track>span+span,.sa-ticker:has(a:focus-visible) .sa-ticker-track>span::after,.sa-ticker:has(a:focus-visible) a+a::before{display:none}
+@media(prefers-reduced-motion:reduce){
+  .sa-ticker-track{animation:none;width:auto;min-width:0}
+  .sa-ticker-track>span{display:block;min-width:0;flex:1 1 100%;white-space:normal}
+  .sa-ticker-track>span+span,.sa-ticker-track>span::after,.sa-ticker-track a+a::before,.sa-pause{display:none}
+}
 </style>
-<script>
-document.addEventListener('DOMContentLoaded',function(){
- var b=document.querySelector('.sa-pause'),a=document.getElementById('site-alert');
- if(b&&a)b.addEventListener('click',function(){var p=a.classList.toggle('ticker-paused');b.setAttribute('aria-pressed',String(p));b.setAttribute('aria-label',p?'Resume scrolling':'Pause scrolling');b.textContent=p?'▶':'Ⅱ';});
-});
-</script>
 </head>
 <body>
 <header class="site-header ds-top">
@@ -146,13 +156,16 @@ document.addEventListener('DOMContentLoaded',function(){
 })();</script>
   <noscript><style>.ds-top #hamb,#nav .ds-cap,#nav .ds-end{display:none}.site-header.ds-top{position:static}#nav:not([open]){display:block;position:static;width:100%;height:auto;box-shadow:none}</style></noscript>
 </header>
-<div class="site-alert" id="site-alert" role="region" aria-label="New report" data-id="auto-2026-12-30">
+<div class="site-alert" id="site-alert" role="region" aria-label="Featured headlines" data-id="tehran-fomc-h41-20261231-en">
   <div class="wrap">
-    <span class="sa-tag">New report</span>
-    <a class="sa-link sa-ticker" href="reports/tse-2026-12-30.html" aria-label="Record turnover in Tehran as the TEDPIX gives back nearly half its early gain. Read the report">
-      <span class="sa-ticker-track" aria-hidden="true"><span>Record turnover in Tehran as the TEDPIX gives back nearly half its early gain · Read the report →</span><span>Record turnover in Tehran as the TEDPIX gives back nearly half its early gain · Read the report →</span></span>
-    </a>
-    <button type="button" class="sa-pause" aria-label="Pause scrolling" aria-pressed="false">Ⅱ</button>
+    <span class="sa-tag">Headlines</span>
+    <div class="sa-ticker">
+      <div class="sa-ticker-track">
+        <span><a class="sa-link" href="reports/tse-2026-12-30.html">Record turnover in Tehran</a><a class="sa-link" href="https://www.federalreserve.gov/monetarypolicy/fomcminutes20261209.htm?release=20261230">Federal Reserve publishes December FOMC minutes</a><a class="sa-link" href="reports/fed-balance-sheet-2026-12-31.html">Fed balance sheet report (H.4.1) · 31 December 2026</a></span>
+        <span aria-hidden="true"><a class="sa-link" href="reports/tse-2026-12-30.html" tabindex="-1">Record turnover in Tehran</a><a class="sa-link" href="https://www.federalreserve.gov/monetarypolicy/fomcminutes20261209.htm?release=20261230" tabindex="-1">Federal Reserve publishes December FOMC minutes</a><a class="sa-link" href="reports/fed-balance-sheet-2026-12-31.html" tabindex="-1">Fed balance sheet report (H.4.1) · 31 December 2026</a></span>
+      </div>
+    </div>
+    <button type="button" class="sa-pause" aria-label="Pause scrolling" aria-pressed="false"></button>
     <button type="button" class="sa-x" aria-label="Close">&times;</button>
   </div>
 </div>
@@ -168,6 +181,12 @@ document.addEventListener('DOMContentLoaded',function(){
 <script>
 (function () {
   var a = document.getElementById('site-alert'); if (!a) return;
+  var pause = a.querySelector('.sa-pause');
+  pause.addEventListener('click', function () {
+    var stopped = a.classList.toggle('ticker-paused');
+    pause.setAttribute('aria-pressed', String(stopped));
+    pause.setAttribute('aria-label', stopped ? 'Resume scrolling' : 'Pause scrolling');
+  });
   var k = 'alert-closed-' + a.getAttribute('data-id');
   try { if (localStorage.getItem(k)) a.hidden = true; } catch (e) {}
   a.querySelector('.sa-x').addEventListener('click', function () { a.hidden = true; try { localStorage.setItem(k, '1'); } catch (e) {} });
@@ -283,7 +302,13 @@ document.addEventListener('DOMContentLoaded',function(){
 <section id="latest-reports" class="band"><div class="wrap">
   <h2>Latest reports</h2>
   <p class="sub">Sourced briefs that name industries only, never individual companies.</p>
-  <div class="reports"><a class="report" data-k="daily" href="reports/tse-2026-12-30.html">
+  <div class="reports"><a class="report" data-k="market" data-published="2027-01-01" href="reports/fed-balance-sheet-2026-12-31.html">
+  <span class="report-meta"><span class="reading-meta">Federal Reserve · Weekly report &middot; <time datetime="2027-01-01">1 January 2027</time></span> <span class="reading-time">3 min read</span></span>
+  <span class="report-title">Fed balance sheet (H.4.1) shows a $51.8bn drop in bank reserves</span>
+  <span class="report-desc">Bank reserves fell between 23 and 30 December, while their weekly average rose by $11.6bn. The US Treasury’s cash balance rose between Wednesdays and fell on average.</span>
+  <span class="report-cta">Read the report</span>
+</a>
+<a class="report" data-k="daily" href="reports/tse-2026-12-30.html">
   <span class="report-meta"><span class="reading-meta">Market close &middot; Wednesday, 30 December 2026</span> <span class="reading-time">3 min read</span></span>
   <span class="report-title">Record turnover in Tehran as the TEDPIX gives back nearly half its early gain</span>
   <span class="report-desc">The TEDPIX closed up 1.67% and the equal-weight index gained 0.77%. Net retail selling eased to 24 billion tomans, even as the number of sell queues more than doubled after 10:10.</span>
