@@ -46,6 +46,8 @@ def build():
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + '\n'.join(links) + '\n</urlset>\n')
+    from reading_time import build as reading_times
+    reading_times(ROOT)
     print(f'{len(links)} indexable pages, {len(links)//2} language pairs')
 
 

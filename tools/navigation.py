@@ -103,3 +103,5 @@ if __name__=='__main__':
         old=file.read_text()
         if 'class="site-header' in old:
             file.write_text(render(file.relative_to(ROOT),old))
+    from reading_time import build as reading_times
+    reading_times(ROOT)

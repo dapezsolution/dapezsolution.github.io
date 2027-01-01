@@ -31,7 +31,9 @@
     list.replaceChildren(...cards);
     const lead=cards[0];
     const panel=document.querySelector('.market-panel');
-    for (const [selector,field] of [['.eyebrow','meta'],['h2','title'],['.lead-summary','desc'],['.news-more','cta']]) {
+    const meta = lead.querySelector('.report-meta');
+    if (meta) panel.querySelector('.eyebrow').replaceChildren(...meta.cloneNode(true).childNodes);
+    for (const [selector,field] of [['h2','title'],['.lead-summary','desc'],['.news-more','cta']]) {
       const value=lead.querySelector('.report-'+field)?.textContent;
       if (value) panel.querySelector(selector).textContent=value;
     }

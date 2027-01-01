@@ -234,3 +234,23 @@ section.tint { background: var(--surface); }
 @media(min-width:901px) and (max-width:1060px){.site-header .nav:has(.home-link){gap:8px;font-size:13px}}
 .service-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
 #latest-reports .reports>.report:nth-child(n+6){display:none}
+
+/* Reading estimates stay together when a long date wraps. */
+.reading-time, .report .reading-time {
+  display:inline-flex; align-items:center; gap:6px; vertical-align:middle;
+  white-space:nowrap; text-transform:none; letter-spacing:normal;
+  font:600 .9375rem/1.4 var(--body); color:#394e69;
+}
+.reading-time::before {
+  content:""; width:1.2em; height:1.2em; flex:none; background:#99711f;
+  --clock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9.4'/%3E%3Cpath d='M12 6.7V12l3.7 2.2'/%3E%3C/svg%3E");
+  -webkit-mask:var(--clock) center/contain no-repeat; mask:var(--clock) center/contain no-repeat;
+}
+.report .report-meta:has(.reading-time), .eyebrow:has(.reading-time), .story .kicker:has(.reading-time) {
+  display:flex; align-items:center; flex-wrap:wrap; gap:5px 15px;
+}
+.report .reading-meta, .reading-meta { display:inline; min-width:0 }
+@media (prefers-color-scheme:dark) {
+  .reading-time, .report .reading-time {color:#cad5e6}
+  .reading-time::before {background:#e4bd6d}
+}
